@@ -1,0 +1,246 @@
+{
+ "title": "Supplier Contract and Invoice Checker",
+ "stages": [
+  "Intake",
+  "Read",
+  "Extract",
+  "Validate",
+  "Approve and store",
+  "Check",
+  "Decide",
+  "Act"
+ ],
+ "nodes": [
+  {
+   "id": "in_contract",
+   "label": "Contracts and amendments",
+   "sub": "PDF, any supplier, ~50 a month",
+   "kind": "input",
+   "stage": 0
+  },
+  {
+   "id": "in_invoice",
+   "label": "Supplier invoices",
+   "sub": "PDF, CSV, e-invoice, ~2,000 a month",
+   "kind": "input",
+   "stage": 0
+  },
+  {
+   "id": "intake",
+   "label": "Intake and dedupe",
+   "sub": "SHA-256 key, format sniff, EU bucket",
+   "kind": "code",
+   "stage": 0
+  },
+  {
+   "id": "docai",
+   "label": "Document AI (eu)",
+   "sub": "Layout Parser; batch for > 15 pages",
+   "kind": "service",
+   "stage": 1
+  },
+  {
+   "id": "csv_reader",
+   "label": "Structured reader",
+   "sub": "CSV, XLSX, XRechnung, ZUGFeRD",
+   "kind": "code",
+   "stage": 1
+  },
+  {
+   "id": "clause_extract",
+   "label": "Clause reader",
+   "sub": "Claude Sonnet 5.5 + Opus 5.5, Vertex eu",
+   "kind": "model",
+   "stage": 2
+  },
+  {
+   "id": "line_extract",
+   "label": "Line reader and classifier",
+   "sub": "Claude Haiku 5.5, escalate to Sonnet 5.5",
+   "kind": "model",
+   "stage": 2
+  },
+  {
+   "id": "rule_validate",
+   "label": "Contract validator",
+   "sub": "Schema, grounding, agreement",
+   "kind": "code",
+   "stage": 3
+  },
+  {
+   "id": "line_validate",
+   "label": "Invoice validator",
+   "sub": "Reconcile, dedupe, units",
+   "kind": "code",
+   "stage": 3
+  },
+  {
+   "id": "contract_approve",
+   "label": "Contract approver",
+   "sub": "Finance reviewer, every contract",
+   "kind": "person",
+   "stage": 4
+  },
+  {
+   "id": "db",
+   "label": "Pricing and audit store",
+   "sub": "Cloud SQL Postgres, europe-west3",
+   "kind": "store",
+   "stage": 4
+  },
+  {
+   "id": "resolver",
+   "label": "Contract resolver",
+   "sub": "Rules in force on the line date",
+   "kind": "code",
+   "stage": 5
+  },
+  {
+   "id": "engine",
+   "label": "Pricing engine",
+   "sub": "Decimal arithmetic, full trace",
+   "kind": "code",
+   "stage": 5
+  },
+  {
+   "id": "router",
+   "label": "Confidence router",
+   "sub": "Auto-hold, review, or pass",
+   "kind": "code",
+   "stage": 6
+  },
+  {
+   "id": "slack",
+   "label": "Slack",
+   "sub": "Link and counts only",
+   "kind": "service",
+   "stage": 6
+  },
+  {
+   "id": "reviewer",
+   "label": "Finance reviewer",
+   "sub": "Review console, IAP-protected",
+   "kind": "person",
+   "stage": 6
+  },
+  {
+   "id": "sap_adapter",
+   "label": "SAP hold adapter",
+   "sub": "Outbox, idempotent, read-back",
+   "kind": "code",
+   "stage": 7
+  },
+  {
+   "id": "sap",
+   "label": "SAP S/4HANA Cloud",
+   "sub": "Payment block on supplier item",
+   "kind": "service",
+   "stage": 7
+  },
+  {
+   "id": "report",
+   "label": "Findings and audit trail",
+   "sub": "Per invoice, exportable",
+   "kind": "output",
+   "stage": 7
+  }
+ ],
+ "edges": [
+  {
+   "from": "in_contract",
+   "to": "intake"
+  },
+  {
+   "from": "in_invoice",
+   "to": "intake"
+  },
+  {
+   "from": "intake",
+   "to": "docai",
+   "label": "PDF"
+  },
+  {
+   "from": "intake",
+   "to": "csv_reader",
+   "label": "CSV / XML"
+  },
+  {
+   "from": "docai",
+   "to": "clause_extract",
+   "label": "contract"
+  },
+  {
+   "from": "docai",
+   "to": "line_extract",
+   "label": "invoice"
+  },
+  {
+   "from": "csv_reader",
+   "to": "line_extract",
+   "label": "classify"
+  },
+  {
+   "from": "clause_extract",
+   "to": "rule_validate"
+  },
+  {
+   "from": "line_extract",
+   "to": "line_validate"
+  },
+  {
+   "from": "rule_validate",
+   "to": "contract_approve",
+   "label": "draft rules"
+  },
+  {
+   "from": "contract_approve",
+   "to": "db",
+   "label": "approved"
+  },
+  {
+   "from": "line_validate",
+   "to": "db",
+   "label": "lines"
+  },
+  {
+   "from": "db",
+   "to": "resolver"
+  },
+  {
+   "from": "resolver",
+   "to": "engine"
+  },
+  {
+   "from": "engine",
+   "to": "router",
+   "label": "findings"
+  },
+  {
+   "from": "router",
+   "to": "slack",
+   "label": "unsure"
+  },
+  {
+   "from": "slack",
+   "to": "reviewer"
+  },
+  {
+   "from": "router",
+   "to": "sap_adapter",
+   "label": "certain"
+  },
+  {
+   "from": "reviewer",
+   "to": "sap_adapter",
+   "label": "confirmed"
+  },
+  {
+   "from": "sap_adapter",
+   "to": "sap"
+  },
+  {
+   "from": "router",
+   "to": "report"
+  }
+ ]
+}

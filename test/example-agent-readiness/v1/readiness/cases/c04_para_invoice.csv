@@ -1,0 +1,4 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-05,Freight Hull-Leeds,800,kg,2.15,1720.00,USD
+2,2026-03-19,Freight Hull-Sheffield,600,kg,2.25,1350.00,USD
+3,2026-03-31,Fuel surcharge,1,month,330.00,330.00,USD

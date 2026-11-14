@@ -1,0 +1,4 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-03,Freight Rotterdam-Venlo,40,pallet,18.00,720.00,USD
+2,2026-03-10,Freight Venlo-Duisburg,25,pallet,19.00,475.00,USD
+3,2026-03-31,Fuel surcharge,1,month,117.00,117.00,USD

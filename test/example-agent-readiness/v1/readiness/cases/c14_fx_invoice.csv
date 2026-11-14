@@ -1,0 +1,4 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-02,Freight Bristol-Cardiff,1000,kg,2.10,2100.00,EUR
+2,2026-03-09,Freight Cardiff-Swansea,500,kg,2.20,1100.00,EUR
+3,2026-03-31,Fuel surcharge,1,month,384.00,384.00,EUR

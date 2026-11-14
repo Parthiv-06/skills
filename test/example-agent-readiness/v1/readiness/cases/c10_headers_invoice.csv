@@ -1,0 +1,4 @@
+Item,Ship Date,Service,Qty,UoM,Rate,Net,Currency
+1,2026-03-02,Freight Bristol-Cardiff,900,kg,2.30,2070.00,USD
+2,2026-03-09,Freight Cardiff-Swansea,300,kg,2.45,735.00,USD
+3,2026-03-31,Fuel surcharge,1,month,336.60,336.60,USD

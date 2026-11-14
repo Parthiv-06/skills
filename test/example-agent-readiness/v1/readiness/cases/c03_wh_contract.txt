@@ -1,0 +1,12 @@
+WAREHOUSING SERVICES AGREEMENT
+Between Kestrel Warehousing Ltd ("Provider") and Contoso Stores BV ("Client")
+Effective date: 2026-01-01
+
+1. Services. Provider stores and handles Client's palletised stock at its Daventry site.
+
+2. Tariff
+2.1 Storage: USD 4.50 per pallet per week.
+2.2 Handling in: USD 6.00 per pallet.
+2.3 Handling out: USD 6.00 per pallet.
+
+3. Invoicing. Monthly, net 30 days.

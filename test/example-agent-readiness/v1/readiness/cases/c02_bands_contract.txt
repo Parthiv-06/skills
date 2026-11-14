@@ -1,0 +1,14 @@
+ROAD HAULAGE AGREEMENT
+Between Fjordline Haulage AS ("Haulier") and Contoso Stores BV ("Shipper")
+Effective date: 2026-01-15
+
+1. Scope. Full and part loads within Scandinavia.
+
+2. Rates
+2.1 Freight is charged per kg at the band for the total weight of each shipment:
+    up to 500 kg: USD 2.60 per kg
+    501 to 2000 kg: USD 2.20 per kg
+    above 2000 kg: USD 1.90 per kg
+2.2 Fuel surcharge: 12% of freight charges.
+
+3. Invoicing. Monthly, net 30 days.

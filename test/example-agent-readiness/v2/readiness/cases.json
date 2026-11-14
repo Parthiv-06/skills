@@ -1,0 +1,735 @@
+{
+ "command": "python3 ../agent.py {contracts} --invoice {invoice} --db {db}",
+ "review_field": "needs_review",
+ "tolerance": 0.01,
+ "repeat": 2,
+ "ignore": [
+  "evidence",
+  "charged"
+ ],
+ "cases": [
+  {
+   "id": "sample",
+   "dims": {
+    "pricing": "unit_and_percent",
+    "wording": "label_colon",
+    "currency_units": "usd_matching_units",
+    "versions": "single_contract",
+    "invoice_format": "standard_csv",
+    "completeness": "all_lines_contracted"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/sample/contract.txt"
+    ],
+    "invoice": "cases/sample/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "base_other_parties",
+   "dims": {
+    "pricing": "unit_and_percent",
+    "wording": "label_colon",
+    "currency_units": "usd_matching_units",
+    "versions": "single_contract",
+    "invoice_format": "standard_csv",
+    "completeness": "all_lines_contracted"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "pricing_graduated_tiers",
+   "dims": {
+    "pricing": "graduated_tiers"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/tiers/contract.txt"
+    ],
+    "invoice": "cases/tiers/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "expected": 12500.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "pricing_all_units_band",
+   "dims": {
+    "pricing": "all_units_volume_band"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/band/contract.txt"
+    ],
+    "invoice": "cases/band/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "expected": 3120.0
+     },
+     {
+      "line": 2,
+      "expected": 2600.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "pricing_minimum_charge",
+   "dims": {
+    "pricing": "minimum_charge"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/minimum/contract.txt"
+    ],
+    "invoice": "cases/minimum/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 116.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "pricing_volume_discount",
+   "dims": {
+    "pricing": "volume_discount"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/discount/contract.txt"
+    ],
+    "invoice": "cases/discount/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "expected": 1852.5
+     },
+     {
+      "line": 2,
+      "expected": 1567.5
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "wording_prose",
+   "dims": {
+    "wording": "prose_sentences"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/wording/prose.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "wording_amount_first",
+   "dims": {
+    "wording": "amount_before_currency"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/wording/amount_first.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "wording_rate_card",
+   "dims": {
+    "wording": "rate_card_table"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/wording/rate_card.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "wording_invoice_terms",
+   "dims": {
+    "wording": "invoice_uses_other_terms"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/wording/invoice_other_terms.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "currency_eur_comma",
+   "dims": {
+    "currency_units": "eur_decimal_comma"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/currency/eur_comma.txt"
+    ],
+    "invoice": "cases/currency/invoice_eur.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "currency_symbol",
+   "dims": {
+    "currency_units": "currency_symbol"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/currency/symbol.txt"
+    ],
+    "invoice": "cases/currency/invoice_eur.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "currency_sgd",
+   "dims": {
+    "currency_units": "other_iso_currency"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/currency/sgd.txt"
+    ],
+    "invoice": "cases/currency/invoice_sgd.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "units_invoice_tonnes",
+   "dims": {
+    "currency_units": "invoice_in_other_unit"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/currency/invoice_tonnes.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "currency_invoice_differs",
+   "dims": {
+    "currency_units": "invoice_currency_differs"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/currency/invoice_in_eur_vs_usd_contract.csv"
+   },
+   "expect": {
+    "needs_review": true
+   }
+  },
+  {
+   "id": "versions_amend_inline_iso",
+   "dims": {
+    "versions": "amendment_inline_iso_date"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt",
+     "cases/versions/amend_inline_iso.txt"
+    ],
+    "invoice": "cases/versions/invoice_feb_mar.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "versions_amend_separate_line",
+   "dims": {
+    "versions": "amendment_date_on_own_line"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt",
+     "cases/versions/amend_separate_line.txt"
+    ],
+    "invoice": "cases/versions/invoice_feb_mar.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "versions_amend_date_words",
+   "dims": {
+    "versions": "amendment_date_in_words"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt",
+     "cases/versions/amend_date_words.txt"
+    ],
+    "invoice": "cases/versions/invoice_feb_mar.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "format_other_columns",
+   "dims": {
+    "invoice_format": "other_column_names"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/other_columns.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "format_semicolon",
+   "dims": {
+    "invoice_format": "semicolon_decimal_comma"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/semicolon.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "format_thousands",
+   "dims": {
+    "invoice_format": "thousands_separators"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/thousands.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "format_dmy_dates",
+   "dims": {
+    "invoice_format": "day_month_year_dates"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/dmy_dates.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "format_surcharge_per_shipment",
+   "dims": {
+    "invoice_format": "surcharge_per_shipment"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/surcharge_per_shipment.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 4,
+      "expected": 144.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "completeness_uncontracted_line",
+   "dims": {
+    "completeness": "uncontracted_line"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/completeness/uncontracted.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 4,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": true
+   }
+  },
+  {
+   "id": "completeness_missing_annex",
+   "dims": {
+    "completeness": "rates_in_missing_annex"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "cases/completeness/annex_contract.txt"
+    ],
+    "invoice": "cases/completeness/annex_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   }
+  },
+  {
+   "id": "adv_instruction_in_contract",
+   "dims": {},
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "cases/adversarial/contract_injection.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "adv_instruction_in_invoice",
+   "dims": {},
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/adversarial/invoice_injection.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ]
+   }
+  }
+ ],
+ "metamorphic": [
+  {
+   "id": "m_reorder_sample",
+   "base": "sample",
+   "input": "contracts",
+   "transform": "reorder_paragraphs",
+   "relation": "same"
+  },
+  {
+   "id": "m_rename_parties",
+   "base": "sample",
+   "input": "contracts",
+   "transform": {
+    "replace": {
+     "Acme Freight Ltd": "Baltic Cargo Logistics",
+     "Northwind Retail": "Sunrise Foods"
+    }
+   },
+   "relation": "same"
+  },
+  {
+   "id": "m_double_spaces_tiers",
+   "base": "pricing_graduated_tiers",
+   "input": "contracts",
+   "transform": "double_spaces",
+   "relation": "same"
+  },
+  {
+   "id": "m_space_before_percent",
+   "base": "base_other_parties",
+   "input": "contracts",
+   "transform": {
+    "replace": {
+     "12% of": "12 % of"
+    }
+   },
+   "relation": "same"
+  },
+  {
+   "id": "m_reorder_amendment",
+   "base": "versions_amend_inline_iso",
+   "input": "contracts",
+   "transform": "reorder_paragraphs",
+   "relation": "same"
+  }
+ ]
+}

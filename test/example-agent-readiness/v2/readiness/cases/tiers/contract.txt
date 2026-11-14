@@ -1,0 +1,10 @@
+WAREHOUSING SERVICES AGREEMENT
+Between Brightline Storage Inc ("Provider") and Halden Foods ("Client")
+Effective date: 2026-02-01
+
+3. Charges
+3.1 Pallet storage is charged on graduated tiers per calendar month:
+- first 1,000 pallet-weeks: USD 4.00 per pallet-week
+- 1,001 to 3,000 pallet-weeks: USD 3.50 per pallet-week
+- above 3,000 pallet-weeks: USD 3.00 per pallet-week
+3.2 Handling in: USD 2.10 per pallet.

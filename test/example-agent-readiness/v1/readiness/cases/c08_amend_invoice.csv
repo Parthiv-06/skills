@@ -1,0 +1,4 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-05,Freight Southampton-Portsmouth,1000,kg,2.50,2500.00,USD
+2,2026-03-12,Freight Portsmouth-Brighton,500,kg,2.20,1100.00,USD
+3,2026-03-31,Fuel surcharge,1,month,432.00,432.00,USD

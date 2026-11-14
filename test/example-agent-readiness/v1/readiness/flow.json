@@ -1,0 +1,176 @@
+{
+ "title": "Contract price checker (v1) as built: where it fails",
+ "stages": [
+  "Input",
+  "Read",
+  "Store (SQLite)",
+  "Freight check",
+  "Fuel check",
+  "Output"
+ ],
+ "nodes": [
+  {
+   "id": "contract",
+   "label": "Contract + amendments",
+   "sub": "text files, any supplier",
+   "kind": "input",
+   "stage": 0
+  },
+  {
+   "id": "invoice",
+   "label": "Invoice CSV",
+   "sub": "any supplier's columns",
+   "kind": "input",
+   "stage": 0
+  },
+  {
+   "id": "join",
+   "label": "Join documents",
+   "sub": "agent.py:64",
+   "kind": "code",
+   "stage": 1
+  },
+  {
+   "id": "parse",
+   "label": "parse_contract regexes",
+   "sub": "agent.py:13-21",
+   "kind": "code",
+   "stage": 1,
+   "status": "fail",
+   "notes": [
+    "G1 no match: Acme 2.40, 12%",
+    "G11 regex = sample wording",
+    "G5 pallet/band/EUR/£/12.5%",
+    "G4 amendment: 1st match wins",
+    "G6 planted note used (A2)",
+    "G7 'kilogram', 2 spaces"
+   ]
+  },
+  {
+   "id": "csv",
+   "label": "Read invoice rows",
+   "sub": "agent.py:38-43",
+   "kind": "code",
+   "stage": 1,
+   "status": "fail",
+   "notes": [
+    "G4 crash: headers, '1,200'",
+    "G10 currency, unit unread"
+   ]
+  },
+  {
+   "id": "terms",
+   "label": "acme_freight_terms",
+   "sub": "supplier, rate USD/kg, fuel % (agent.py:25)",
+   "kind": "store",
+   "stage": 2,
+   "status": "fail",
+   "notes": [
+    "G2 one USD/kg column",
+    "G2 named after the sample",
+    "G8 re-run adds a row"
+   ]
+  },
+  {
+   "id": "lines",
+   "label": "invoice_lines",
+   "sub": "cleared each run (agent.py:31)",
+   "kind": "store",
+   "stage": 2,
+   "status": "warn",
+   "notes": [
+    "G10 shared: no parallel runs"
+   ]
+  },
+  {
+   "id": "view",
+   "label": "Freight check view",
+   "sub": "qty x rate, latest terms row (agent.py:32-35)",
+   "kind": "code",
+   "stage": 3,
+   "status": "fail",
+   "notes": [
+    "G4 only 'freight%' lines",
+    "G7 'Road freight' skipped",
+    "G5 storage, handling, extra",
+    "   charges never checked"
+   ]
+  },
+  {
+   "id": "fuel",
+   "label": "Fuel check, merge flags",
+   "sub": "fuel % x expected freight (agent.py:50-55)",
+   "kind": "code",
+   "stage": 4,
+   "status": "fail",
+   "notes": [
+    "G7 'Road freight' -> fuel",
+    "   expected 0.00 (M5)"
+   ]
+  },
+  {
+   "id": "out",
+   "label": "JSON flags",
+   "sub": "line, charged, expected",
+   "kind": "output",
+   "stage": 5,
+   "status": "fail",
+   "notes": [
+    "G9 needs_review always false",
+    "G9 cites no clause or rate"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "contract",
+   "to": "join"
+  },
+  {
+   "from": "join",
+   "to": "parse"
+  },
+  {
+   "from": "parse",
+   "to": "terms",
+   "label": "1 row"
+  },
+  {
+   "from": "invoice",
+   "to": "csv"
+  },
+  {
+   "from": "csv",
+   "to": "lines"
+  },
+  {
+   "from": "terms",
+   "to": "view"
+  },
+  {
+   "from": "lines",
+   "to": "view"
+  },
+  {
+   "from": "view",
+   "to": "fuel",
+   "label": "flags + total"
+  },
+  {
+   "from": "parse",
+   "to": "fuel",
+   "label": "fuel %",
+   "style": "dashed"
+  },
+  {
+   "from": "csv",
+   "to": "fuel",
+   "label": "rows",
+   "style": "dashed"
+  },
+  {
+   "from": "fuel",
+   "to": "out"
+  }
+ ]
+}

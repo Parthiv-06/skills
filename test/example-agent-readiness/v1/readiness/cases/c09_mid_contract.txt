@@ -1,0 +1,11 @@
+MASTER SERVICES AGREEMENT
+Between Thames Valley Haulage Ltd ("Carrier") and Contoso Stores BV ("Customer")
+Effective date: 2026-01-01
+
+1. Scope. Carrier transports Customer goods between Thames Valley depots.
+
+2. Pricing
+2.1 Freight: USD 2.10 per kg.
+2.2 Fuel surcharge: 10% of freight charges.
+
+3. Invoicing. Monthly, net 30 days.

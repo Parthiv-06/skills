@@ -1,0 +1,4 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-04,Freight Lisbon-Madrid,1200,kg,1.95,2340.00,EUR
+2,2026-03-18,Freight Madrid-Lisbon,700,kg,2.05,1435.00,EUR
+3,2026-03-31,Fuel surcharge,1,month,333.45,333.45,EUR

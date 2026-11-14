@@ -1,0 +1,163 @@
+<title>{{TITLE}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Apple product-page rhythm on a white page only: 980px grid, #f5f5f7 tiles; the verdict leads, evidence follows. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --tile: #f5f5f7; --tile2: #fbfbfd;
+  --fg: #1d1d1f; --fg2: #6e6e73; --fg3: #86868b; --line: #d2d2d7; --line2: #e8e8ed;
+  --accent: #0071e3; --link: #0066cc; --flame: #bf4800; --red: #d70015; --green: #1d7d3a; --amber: #b25000;
+  --glass: rgba(255, 255, 255, .72);
+  --grad: linear-gradient(90deg, #0090f7 0%, #ba62fc 38%, #f2416b 72%, #f55600 100%);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+  --w: 980px; --w-wide: 1180px; --r-lg: 28px; --r-md: 18px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.47 var(--sans); letter-spacing: -.022em; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+code, .mono { font-family: var(--mono); font-size: .86em; letter-spacing: 0; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 3px; border-radius: 8px; }
+.band { padding-block: clamp(60px, 8.5vw, 112px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { max-width: var(--w); margin: 0 auto; display: grid; gap: clamp(24px, 3.6vw, 40px); min-width: 0; }
+.inner.wide { max-width: var(--w-wide); }
+.eyebrow { font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; color: var(--flame); }
+.h2 { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -.035em; }
+.h2 .quiet { color: var(--fg3); }
+.head { display: grid; gap: 14px; }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.nav-in { max-width: var(--w); margin: 0 auto; height: 52px; display: flex; align-items: center; gap: 20px; }
+.nav-title { font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.nav-links { margin-left: auto; display: flex; gap: 20px; font-size: 12px; }
+.nav-links a { color: var(--fg); opacity: .8; text-decoration: none; }
+@media (max-width: 760px) { .nav-links { display: none; } }
+.hero { text-align: center; padding-block: clamp(56px, 9vw, 112px) clamp(44px, 6vw, 76px); }
+.hero .inner { justify-items: center; gap: 20px; }
+.verdict { font-size: clamp(54px, 10vw, 112px); line-height: 1; font-weight: 700; letter-spacing: -.05em; }
+.v-NOT { color: var(--red); } .v-READY { color: var(--green); } .v-FIXES { color: var(--amber); } .v-CANNOT { color: var(--fg2); }
+.hero h1 { font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: -.025em; color: var(--fg2); }
+.hero .lede { font-size: clamp(20px, 2.4vw, 27px); line-height: 1.3; font-weight: 600; letter-spacing: -.025em; max-width: 34ch; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px clamp(26px, 5.5vw, 64px); margin-top: clamp(16px, 3vw, 30px);
+  padding-top: clamp(22px, 3.5vw, 36px); border-top: 1px solid var(--line); width: 100%; }
+.stat { display: grid; gap: 2px; }
+.stat b { font-size: clamp(32px, 4.4vw, 50px); font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat span { font-size: 14px; color: var(--fg2); }
+.badge { display: inline-block; border-radius: 980px; padding: 2px 10px; font-size: 12px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.b-fail { background: #fde8ea; color: var(--red); } .b-pass { background: #e9f6ec; color: var(--green); }
+.b-blocker { background: var(--fg); color: #fff; } .b-major { background: var(--tile); color: var(--fg2); }
+.gates { display: grid; border-top: 1px solid var(--line); }
+.gate { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 6px 20px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.gate .gid { font: 600 15px var(--mono); color: var(--fg3); padding-top: 2px; }
+.gate h3 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.gate ul { margin: 8px 0 0; padding-left: 18px; color: var(--fg2); font-size: 14.5px; display: grid; gap: 3px; }
+.gate .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .gate { grid-template-columns: 1fr; } .gate .tags { justify-content: flex-start; } }
+.matrix-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r-md); }
+table.sc { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 520px; }
+.sc th, .sc td { padding: 11px 14px; border-bottom: 1px solid var(--line2); text-align: left; }
+.sc th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); background: var(--tile2); }
+.bar { height: 8px; border-radius: 8px; background: var(--line2); overflow: hidden; min-width: 90px; }
+.bar i { display: block; height: 100%; background: var(--green); }
+.bar.bad i { background: var(--red); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+.card { background: var(--tile); border-radius: var(--r-lg); padding: clamp(22px, 2.8vw, 32px); display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card h3 { font: 600 20px/1.25 var(--mono); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.card .why { font-size: 16px; }
+.kv { display: grid; gap: 6px; font-size: 14px; }
+.kv .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); }
+pre { margin: 0; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.list { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+.row .k { font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; }
+.row .d { color: var(--fg2); }
+.fixes { display: grid; gap: 14px; counter-reset: fix; }
+.fix { background: var(--tile); border-radius: var(--r-md); padding: 20px 24px; display: grid; gap: 8px; counter-increment: fix; }
+.fix .t { font-size: clamp(18px, 1.8vw, 21px); font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+.fix .t::before { content: counter(fix) ". "; color: var(--fg3); }
+.fix .m { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; color: var(--fg2); }
+footer { padding: 40px 16px 64px; text-align: center; font-size: 13px; color: var(--fg3); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<nav class="nav"><div class="nav-in"><div class="nav-title" id="navTitle"></div>
+  <div class="nav-links"><a href="#gates">Gates</a><a href="#coverage">Coverage</a><a href="#failures">Failures</a><a href="#leaks">Overfitting</a><a href="#checklist">Checklist</a><a href="#fixes">Fixes</a></div></div></nav>
+<header class="band hero"><div class="inner">
+  <div class="eyebrow">Production readiness</div>
+  <div class="verdict" id="verdict"></div>
+  <h1 id="title"></h1>
+  <p class="lede" id="summary"></p>
+  <div class="stats" id="stats"></div>
+  <p class="meta" style="font-size:14px;color:var(--fg3)">The diagram of where each gate fails lives in the matching .excalidraw file.</p>
+</div></header>
+<section class="band" id="gates"><div class="inner">
+  <div class="head"><div class="eyebrow">Mechanical, not opinion</div><h2 class="h2">Gates. <span class="quiet">Any failed blocker means not ready.</span></h2></div>
+  <div class="gates" id="gateList"></div>
+</div></section>
+<section class="band" id="coverage"><div class="inner">
+  <div class="head"><div class="eyebrow">The use case, not the sample</div><h2 class="h2">Coverage. <span class="quiet">Every variation on its own.</span></h2></div>
+  <div class="matrix-wrap"><table class="sc" id="sc"></table></div>
+</div></section>
+<section class="band" id="failures"><div class="inner wide">
+  <div class="head"><div class="eyebrow">Reproducible</div><h2 class="h2">Failures. <span class="quiet">Input, expected, what it said.</span></h2></div>
+  <div class="cards" id="failCards"></div>
+</div></section>
+<section class="band" id="leaks"><div class="inner">
+  <div class="head"><div class="eyebrow">Fitted to the example</div><h2 class="h2">Overfitting.</h2></div>
+  <div class="list" id="leakList"></div>
+</div></section>
+<section class="band" id="checklist"><div class="inner">
+  <div class="head"><div class="eyebrow">Proven with file:line</div><h2 class="h2">Production checklist.</h2></div>
+  <div class="list" id="checkList"></div>
+</div></section>
+<section class="band" id="fixes"><div class="inner">
+  <div class="head"><div class="eyebrow">In order</div><h2 class="h2">Fixes. <span class="quiet">What each one unlocks.</span></h2></div>
+  <div class="fixes" id="fixList"></div>
+  <div class="list" id="noteList"></div>
+</div></section>
+<footer id="foot"></footer>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const vcls = { "NOT READY": "v-NOT", "READY": "v-READY", "READY WITH FIXES": "v-FIXES", "CANNOT CERTIFY": "v-CANNOT" }[D.verdict];
+  $("verdict").textContent = D.verdict; $("verdict").className = "verdict " + vcls;
+  $("navTitle").textContent = D.title; $("title").textContent = D.title; $("summary").textContent = D.summary;
+  const s = D.stats;
+  $("stats").innerHTML = [[`${s.passed}/${s.cases}`, "cases pass"], [s.silent_wrong, "silent wrong answers"], [s.blockers_failed, "blocker gates failed"],
+    [s.majors_failed, "major gates failed"], [s.avg_seconds ?? "–", "seconds per case"]].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
+  $("gateList").innerHTML = D.gates.map((g) => `<div class="gate"><div class="gid">${esc(g.id)}</div>
+    <div><h3>${esc(g.name)}</h3><ul>${g.detail.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>
+    <div class="tags"><span class="badge b-${g.level}">${esc(g.level)}</span><span class="badge b-${g.status}">${esc(g.status)}</span></div></div>`).join("");
+  $("sc").innerHTML = `<thead><tr><th>Dimension</th><th>Value</th><th>Passed</th><th></th><th>Silent wrong</th></tr></thead><tbody>${D.scorecard.map((r) => {
+    const pct = r.cases ? Math.round(100 * r.passed / r.cases) : 0;
+    return `<tr><td>${esc(r.dimension)}</td><td>${esc(r.value)}</td><td>${r.passed}/${r.cases}</td><td><div class="bar ${pct < 100 ? "bad" : ""}"><i style="width:${Math.max(pct, 4)}%"></i></div></td><td>${r.silent_wrong || ""}</td></tr>`; }).join("")}</tbody>`;
+  const bad = D.cases.filter((c) => c.status !== "PASS");
+  $("failCards").innerHTML = bad.map((c) => `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3 style="margin-right:auto">${esc(c.id)}</h3><span class="badge b-fail">${esc(c.status)}</span></div>
+    <p class="why">${esc(D.failures[c.id] || "")}</p>
+    <div class="kv"><span class="lbl">Variation</span><div>${Object.entries(c.dims || {}).map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join(" · ")}</div></div>
+    <div class="kv"><span class="lbl">Input</span><code>${esc(JSON.stringify(c.inputs))}</code></div>
+    <div class="kv"><span class="lbl">Expected</span><pre>${esc(JSON.stringify(c.expect, null, 1))}</pre></div>
+    <div class="kv"><span class="lbl">It said</span><pre>${esc(c.output ? JSON.stringify(c.output, null, 1) : c.error || c.status)}</pre></div></div>`).join("")
+    || `<p style="color:var(--fg3)">Every case passed.</p>`;
+  const metaBad = (D.metamorphic || []).filter((m) => !m.holds);
+  if (metaBad.length) $("failCards").innerHTML += metaBad.map((m) => `<div class="card"><h3>${esc(m.id)}</h3><span class="badge b-fail">relation broken</span><p class="why">Changing the input with ${esc(JSON.stringify(m.transform))} changed the answer.</p></div>`).join("");
+  $("leakList").innerHTML = D.overfit.map((f) => `<div class="row"><div class="k">${esc(f.file)}:${f.line}<br><span class="badge ${f.severity === "blocker" ? "b-fail" : "b-major"}">${esc(f.kind)}</span></div><div class="d"><code>${esc(f.token)}</code> · ${esc(f.detail)}</div></div>`).join("")
+    || `<p style="color:var(--fg3)">Nothing from the sample found in the code.</p>`;
+  $("checkList").innerHTML = Object.entries(D.review).map(([k, v]) => `<div class="row"><div class="k">${esc(k)}<br><span class="badge ${v.status === "fail" ? "b-fail" : "b-pass"}">${esc(v.status)}</span></div><div class="d">${esc(v.note || "")}${v.evidence ? ` · <code>${esc(v.evidence)}</code>` : ""}</div></div>`).join("");
+  $("fixList").innerHTML = D.fixes.map((f) => `<div class="fix"><div class="t">${esc(f.fix)}</div><div class="m">${f.gates.map((g) => `<span class="badge b-fail">${esc(g)}</span>`).join("")}<span class="badge b-major">effort ${esc(f.effort)}</span><span>${esc(f.unlocks)}</span></div></div>`).join("")
+    || `<p style="color:var(--fg3)">Nothing to fix.</p>`;
+  $("noteList").innerHTML = D.notes.map((n) => `<div class="row"><div class="k">Note</div><div class="d">${esc(n)}</div></div>`).join("");
+  $("foot").textContent = `${D.title} · ${D.verdict}`;
+})();
+</script>

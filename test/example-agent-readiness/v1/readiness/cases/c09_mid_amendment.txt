@@ -1,0 +1,8 @@
+AMENDMENT No. 1
+to the Master Services Agreement between Thames Valley Haulage Ltd and Contoso Stores BV dated 2026-01-01
+
+For shipments collected on or after 2026-03-15, clause 2.1 is deleted and replaced by:
+2.1 Freight: USD 2.30 per kg.
+Shipments collected before that date remain at the original rate.
+
+All other terms remain unchanged.

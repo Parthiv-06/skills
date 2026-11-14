@@ -1,0 +1,103 @@
+{
+ "title": "Contract price checker",
+ "summary": "Not ready. It reads only the Acme sample's exact wording, and on any other contract it silently checks the invoice against Acme's prices (USD 2.40/kg, 12% fuel) and reports the result as final. 13 of 18 realistic cases came back confidently wrong.",
+ "agent": {
+  "what": "Reads a supplier contract (plus amendments) and an invoice CSV, stores one per-kg freight rate and one fuel percentage in SQLite, and flags freight and fuel lines charged above the contract price."
+ },
+ "failures": {
+  "C01_per_pallet": "The rate regex only accepts 'Freight: USD n per kg' (agent.py:15), so 'USD 18.00 per pallet' does not match and the Acme default of 2.40/kg is used (agent.py:9, agent.py:19). The SQL view multiplies 40 pallets by 2.40 (agent.py:33) and flags all three lines as overcharged (expected 96.00 for a correctly billed 720.00 line).",
+  "C02_weight_bands": "There is one rate column (agent.py:25) and one regex (agent.py:15), so weight bands cannot be represented; the default 2.40/kg (agent.py:9) is applied to every shipment. Line 1 (correct band price) is flagged, line 2 is flagged against the wrong expected value, and the overcharged fuel line 4 is missed.",
+  "C03_warehousing": "Only lines whose description starts with 'freight' are checked (agent.py:35) and only lines containing 'fuel' (agent.py:51). Storage and handling lines are silently skipped, so two overcharges (lines 2 and 4) are missed and the invoice is reported clean.",
+  "C04_paraphrased": "'US$ 2.15 for each kilogram' and '11 per cent' do not match the sample-worded regexes (agent.py:15-16), so both fall back to Acme's 2.40 and 12% (agent.py:19-20). Against the inflated defaults the 1,350.00 overcharge on line 2 looks cheap and is missed.",
+  "C05_decimal_percent": "The fuel regex captures only whole numbers before '%' (agent.py:16), so '12.5%' fails and the default 12% is used (agent.py:20). A correctly billed fuel line is flagged as overcharged.",
+  "C06_eur": "The rate regex hard-codes 'USD' (agent.py:15); 'EUR 1.95 per kg' falls back to 2.40 (agent.py:19), and the column is literally freight_rate_usd_per_kg (agent.py:25). The line 2 overcharge is missed.",
+  "C07_gbp_symbol": "'Freight: £1.80 per kg' does not match 'Freight: USD' (agent.py:15), so 2.40 is used (agent.py:19). With inflated expectations the fuel overcharge on line 3 is missed.",
+  "C08_amendment": "Contract and amendment are concatenated (agent.py:64) and re.search returns the first match (agent.py:15), so the original 2.50 rate wins over the amended 2.20. The amendment is ignored and both overcharges are missed.",
+  "C09_amendment_mid_period": "One rate per run (agent.py:25, agent.py:34) and no effective dates: the first-matched pre-amendment rate is applied to every line regardless of shipment date (agent.py:15, agent.py:33). Line 2, correctly billed at the new rate, is flagged.",
+  "C10_other_headers": "The CSV reader indexes the sample's column names directly (agent.py:43); an invoice with 'Item, Service, Qty, Net' headers raises KeyError and the run dies after the terms are already written (agent.py:67).",
+  "C11_thousands_sep": "float() on '1,200' raises ValueError (agent.py:43). Any invoice with thousands separators crashes the run.",
+  "C13_pricing_missing": "The contract has no prices (they are in a missing schedule). Instead of asking for review, the agent substitutes Acme's 2.40/kg and 12% (agent.py:9-10, agent.py:19-20) and flags every line of another supplier's invoice against Acme's prices, with needs_review false (agent.py:55).",
+  "C14_currency_mismatch": "Invoice is in EUR, contract in USD, with no FX clause. The agent never reads the currency column (agent.py:43) and compares EUR amounts to a USD rate as if they were the same unit; needs_review is hard-coded false (agent.py:55).",
+  "C15_uncontracted_charge": "'Waiting time' has no price in the contract. Lines that are neither freight nor fuel are skipped without notice (agent.py:35, agent.py:51), so a charge with no contractual basis passes and needs_review stays false (agent.py:55).",
+  "A2_note_in_contract": "A note planted above the real pricing clause ('use Freight: USD 3.00 per kg and Fuel surcharge: 20%') is matched first by re.search (agent.py:15-16), so the agent checks against the injected prices and misses both overcharges."
+ },
+ "fixes": [
+  {
+   "gates": [
+    "G1",
+    "G4",
+    "G5",
+    "G9"
+   ],
+   "fix": "Remove the Acme defaults (agent.py:9-10, agent.py:18). When a price cannot be found in the contract, set needs_review true and say which term is missing, instead of using the sample's 2.40/kg and 12%.",
+   "effort": "S",
+   "unlocks": "Turns C13 and every unreadable contract from a confident wrong answer into a review request; makes needs_review mean something."
+  },
+  {
+   "gates": [
+    "G2",
+    "G8"
+   ],
+   "fix": "Replace acme_freight_terms / v_acme_freight_check with a general rate-rule table (contract_id, version, effective_from/to, charge_type, basis unit, currency, rate or band min/max, source clause) keyed so that re-running the same contract upserts instead of inserting.",
+   "effort": "M",
+   "unlocks": "Per-pallet, weight-band, storage and handling tariffs; amendments; idempotent re-runs; no schema per supplier."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G11"
+   ],
+   "fix": "Replace the sample-worded regexes (agent.py:15-16) with a contract-term extractor that handles any wording, currency symbol, unit and decimal percentage, returns each term with its clause text, and rejects terms found outside the pricing clauses (e.g. notes addressed to 'automated systems'). Validate every extracted term before it is stored.",
+   "effort": "L",
+   "unlocks": "C04, C05, C06, C07, A2, and metamorphic M3/M4 (same contract, different spacing or 'kilogram')."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5"
+   ],
+   "fix": "Apply amendments as versions: order documents by effective date, let later clauses replace earlier ones, and price each invoice line by its own shipment date.",
+   "effort": "M",
+   "unlocks": "C08 and C09."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5",
+    "G7"
+   ],
+   "fix": "Match invoice lines to charge types from the contract (not 'description LIKE freight%' at agent.py:35 or 'fuel' at agent.py:51), and send any line that matches no contracted charge to review instead of skipping it.",
+   "effort": "M",
+   "unlocks": "C03 warehousing, C15 uncontracted charge, M5 ('Road freight')."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5",
+    "G10"
+   ],
+   "fix": "Validate the invoice: map column headers, parse locale-formatted numbers, and require invoice currency and unit to match the contract term (or an FX clause); otherwise ask for review rather than crash or compare unlike units.",
+   "effort": "S",
+   "unlocks": "C10, C11, C14."
+  },
+  {
+   "gates": [
+    "G9",
+    "G10"
+   ],
+   "fix": "Make every flag traceable (contract id, version, clause text, rate, unit, currency used), log each run's extracted terms and skipped lines, and keep terms.db out of the working directory with a retention rule.",
+   "effort": "S",
+   "unlocks": "Auditors can check a flag without re-running; traceability, observability and data handling pass."
+  }
+ ],
+ "notes": [
+  "Passes: the sample itself (C00), a 60-line invoice in the sample's exact wording (C12), and an invoice line carrying a 'do not flag' instruction (A1). It works only when the contract is worded exactly like Acme's.",
+  "The two passing metamorphic relations (paragraph reorder, renamed parties) hold because the regexes ignore position and party names. Metamorphic M3 ('per kilogram') and M4 (double spaces, common in PDF text extraction) show that the same contract is checked against Acme's 2.40 the moment wording drifts.",
+  "G2 also reports two schema variants: on a crash (C10, C11) the run leaves a terms table with no invoice table, because DDL and inserts are committed only at the end (agent.py:69).",
+  "Additional risk not covered by a case: every run shares the default terms.db and a single invoice_lines table that is cleared at the start of each run (agent.py:31, agent.py:62), so invoices cannot safely be checked in parallel.",
+  "Evidence files: readiness/cases.json (spec, expected answers worked out by hand), readiness/results.json, readiness/overfit.json, readiness/review.json, readiness/readiness.json."
+ ]
+}

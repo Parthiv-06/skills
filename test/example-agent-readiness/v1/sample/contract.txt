@@ -1,0 +1,11 @@
+MASTER SERVICES AGREEMENT
+Between Acme Freight Ltd ("Carrier") and Northwind Retail ("Customer")
+Effective date: 2026-01-01
+
+1. Scope. Carrier transports Customer goods between UK warehouses.
+
+2. Pricing
+2.1 Freight: USD 2.40 per kg.
+2.2 Fuel surcharge: 12% of freight charges.
+
+3. Invoicing. Monthly, net 30 days.

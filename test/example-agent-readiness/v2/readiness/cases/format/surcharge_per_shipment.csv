@@ -1,0 +1,5 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-04,Freight London-Leeds,1000,kg,2.40,2400.00,USD
+2,2026-03-04,Fuel surcharge London-Leeds,1,shipment,288.00,288.00,USD
+3,2026-03-11,Freight Leeds-York,500,kg,2.40,1200.00,USD
+4,2026-03-11,Fuel surcharge Leeds-York,1,shipment,150.00,150.00,USD

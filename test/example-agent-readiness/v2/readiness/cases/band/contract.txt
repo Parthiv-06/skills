@@ -1,0 +1,7 @@
+ROAD FREIGHT AGREEMENT
+Between Kestrel Haulage Ltd ("Carrier") and Orchard Home ("Shipper")
+Effective date: 2026-01-01
+
+4. Rates
+4.1 Road freight: USD 0.30 per kg.
+4.2 Volume rate: where the Shipper's total road freight in a calendar month exceeds 20,000 kg, all kg in that month are charged at USD 0.26 per kg.

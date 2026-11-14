@@ -1,0 +1,5 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-02,Freight Oslo-Bergen,300,kg,2.60,780.00,USD
+2,2026-03-09,Freight Oslo-Trondheim,1500,kg,2.60,3900.00,USD
+3,2026-03-16,Freight Bergen-Stavanger,2500,kg,1.90,4750.00,USD
+4,2026-03-31,Fuel surcharge,1,month,1131.60,1131.60,USD

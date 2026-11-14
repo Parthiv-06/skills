@@ -1,0 +1,7 @@
+AMENDMENT No. 1
+to the Master Services Agreement between Solent Carriers Ltd and Contoso Stores BV dated 2026-01-01
+
+With effect from 2026-03-01, clause 2.1 is deleted and replaced by:
+2.1 Freight: USD 2.20 per kg.
+
+All other terms remain unchanged.

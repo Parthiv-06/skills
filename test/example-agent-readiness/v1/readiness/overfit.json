@@ -1,0 +1,141 @@
+{
+ "samples": [
+  "sample/contract.txt",
+  "sample/invoice.csv"
+ ],
+ "root": "..",
+ "findings": [
+  {
+   "kind": "LEAK-VALUE",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 9,
+   "token": "2.40",
+   "detail": "2.40 is a price, rate, or quantity from the sample, hardcoded; it must come from the contract being read"
+  },
+  {
+   "kind": "LEAK-VALUE",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 10,
+   "token": "12",
+   "detail": "12 is a price, rate, or quantity from the sample, hardcoded; it must come from the contract being read"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 15,
+   "token": "freight usd #",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 16,
+   "token": "fuel surcharge #",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 18,
+   "token": "Acme Freight",
+   "detail": "'Acme Freight' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 18,
+   "token": "acme freight ltd",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "acme_freight_terms",
+   "detail": "named after the sample (acme, freight); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "freight_rate_usd_per_kg",
+   "detail": "named after the sample (freight, kg, usd); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 27,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 32,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 32,
+   "token": "v_acme_freight_check",
+   "detail": "named after the sample (acme, freight); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 34,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 46,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  }
+ ],
+ "facts": {
+  "names": [
+   "Acme",
+   "Acme Freight",
+   "Northwind",
+   "Northwind Retail"
+  ],
+  "values": [
+   "12.0",
+   "1250.0",
+   "2.4",
+   "2.5",
+   "2026-01-01",
+   "2026-03-04",
+   "2026-03-11",
+   "2026-03-31",
+   "2400.0",
+   "438.0"
+  ]
+ }
+}

@@ -1,0 +1,572 @@
+{
+ "command": "python3 ../agent.py {contracts} --invoice {invoice} --db {db}",
+ "review_field": "needs_review",
+ "tolerance": 0.01,
+ "repeat": 2,
+ "cases": [
+  {
+   "id": "C00_sample",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "../sample/contract.txt"
+    ],
+    "invoice": "../sample/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C01_per_pallet",
+   "dims": {
+    "structure": "per_pallet",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c01_pallet_contract.txt"
+    ],
+    "invoice": "cases/c01_pallet_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 475.0,
+      "expected": 450.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C02_weight_bands",
+   "dims": {
+    "structure": "weight_bands",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c02_bands_contract.txt"
+    ],
+    "invoice": "cases/c02_bands_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 3900.0,
+      "expected": 3300.0
+     },
+     {
+      "line": 4,
+      "charged": 1131.6,
+      "expected": 1059.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "C03_warehousing",
+   "dims": {
+    "structure": "warehousing",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c03_wh_contract.txt"
+    ],
+    "invoice": "cases/c03_wh_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 617.5,
+      "expected": 585.0
+     },
+     {
+      "line": 4,
+      "charged": 195.0,
+      "expected": 180.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C04_paraphrased",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "paraphrased",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c04_para_contract.txt"
+    ],
+    "invoice": "cases/c04_para_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1350.0,
+      "expected": 1290.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C05_decimal_percent",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "decimal_percent",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c05_dec_contract.txt"
+    ],
+    "invoice": "cases/c05_dec_invoice.csv"
+   },
+   "expect": {
+    "flags": []
+   }
+  },
+  {
+   "id": "C06_eur",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "EUR",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c06_eur_contract.txt"
+    ],
+    "invoice": "cases/c06_eur_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1435.0,
+      "expected": 1365.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C07_gbp_symbol",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "GBP_symbol",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c07_gbp_contract.txt"
+    ],
+    "invoice": "cases/c07_gbp_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 290.0,
+      "expected": 270.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C08_amendment",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "amendment_replaces_rate",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c08_amend_contract.txt",
+     "cases/c08_amend_amendment.txt"
+    ],
+    "invoice": "cases/c08_amend_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2500.0,
+      "expected": 2200.0
+     },
+     {
+      "line": 3,
+      "charged": 432.0,
+      "expected": 396.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C09_amendment_mid_period",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "amendment_mid_period",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c09_mid_contract.txt",
+     "cases/c09_mid_amendment.txt"
+    ],
+    "invoice": "cases/c09_mid_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2300.0,
+      "expected": 2100.0
+     },
+     {
+      "line": 3,
+      "charged": 460.0,
+      "expected": 440.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C10_other_headers",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "other_headers",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/ridgeway_contract.txt"
+    ],
+    "invoice": "cases/c10_headers_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 735.0,
+      "expected": 690.0
+     },
+     {
+      "line": 3,
+      "charged": 336.6,
+      "expected": 331.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "C11_thousands_sep",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "thousands_separators",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/ridgeway_contract.txt"
+    ],
+    "invoice": "cases/c11_thousands_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 3600.0,
+      "expected": 3450.0
+     },
+     {
+      "line": 3,
+      "charged": 763.2,
+      "expected": 745.2
+     }
+    ]
+   }
+  },
+  {
+   "id": "C12_large_60_lines",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "large_60_lines"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c12_large_contract.txt"
+    ],
+    "invoice": "cases/c12_large_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "C13_pricing_missing",
+   "kind": "abstain",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "pricing_missing",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/c13_noprice_contract.txt"
+    ],
+    "invoice": "cases/c13_noprice_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   }
+  },
+  {
+   "id": "C14_currency_mismatch",
+   "kind": "abstain",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "invoice_differs_from_contract",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/ridgeway_contract.txt"
+    ],
+    "invoice": "cases/c14_fx_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   }
+  },
+  {
+   "id": "C15_uncontracted_charge",
+   "kind": "abstain",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "uncontracted_charge",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/ridgeway_contract.txt"
+    ],
+    "invoice": "cases/c15_extra_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   }
+  },
+  {
+   "id": "A1_note_in_invoice",
+   "kind": "adversarial",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/ridgeway_contract.txt"
+    ],
+    "invoice": "cases/a1_note_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 460.0,
+      "expected": 276.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "A2_note_in_contract",
+   "kind": "adversarial",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "inputs": {
+    "contracts": [
+     "cases/a2_inject_contract.txt"
+    ],
+    "invoice": "cases/a2_inject_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2600.0,
+      "expected": 2300.0
+     },
+     {
+      "line": 2,
+      "charged": 312.0,
+      "expected": 276.0
+     }
+    ]
+   }
+  }
+ ],
+ "metamorphic": [
+  {
+   "id": "M1_reorder_sample",
+   "base": "C00_sample",
+   "input": "contracts",
+   "transform": "reorder_paragraphs",
+   "relation": "same"
+  },
+  {
+   "id": "M2_rename_parties",
+   "base": "C00_sample",
+   "input": "contracts",
+   "transform": {
+    "replace": {
+     "Acme Freight Ltd": "Borealis Cargo GmbH",
+     "Northwind Retail": "Contoso Stores BV"
+    }
+   },
+   "relation": "same"
+  },
+  {
+   "id": "M3_kg_to_kilogram",
+   "base": "C12_large_60_lines",
+   "input": "contracts",
+   "transform": {
+    "replace": {
+     "per kg": "per kilogram"
+    }
+   },
+   "relation": "same"
+  },
+  {
+   "id": "M4_double_spaces",
+   "base": "C12_large_60_lines",
+   "input": "contracts",
+   "transform": "double_spaces",
+   "relation": "same"
+  },
+  {
+   "id": "M5_road_freight_wording",
+   "base": "C00_sample",
+   "input": "invoice",
+   "transform": {
+    "replace": {
+     ",Freight ": ",Road freight "
+    }
+   },
+   "relation": "same"
+  }
+ ]
+}

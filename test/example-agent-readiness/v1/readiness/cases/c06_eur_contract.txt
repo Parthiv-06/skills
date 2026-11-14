@@ -1,0 +1,11 @@
+TRANSPORT FRAMEWORK AGREEMENT
+Between Transportes Lusitania SA ("Carrier") and Contoso Stores BV ("Customer")
+Effective date: 2026-01-01
+
+1. Scope. Road transport between Lisbon and Madrid distribution centres.
+
+2. Pricing
+2.1 Freight: EUR 1.95 per kg.
+2.2 Fuel surcharge: 9% of freight charges.
+
+3. Invoicing. Monthly, net 60 days.

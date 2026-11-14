@@ -1,0 +1,4 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-03,Freight Glasgow-Edinburgh,1000,kg,2.90,2900.00,USD
+2,2026-03-10,Freight Edinburgh-Perth,500,kg,2.90,1450.00,USD
+3,2026-03-31,Fuel surcharge,1,month,522.00,522.00,USD

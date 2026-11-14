@@ -1,0 +1,11 @@
+LOGISTICS SERVICES AGREEMENT
+Between Borealis Logistics GmbH ("Provider") and Contoso Stores BV ("Client")
+Effective date: 2026-02-01
+
+1. Services. Provider moves palletised goods between Rotterdam and inland depots.
+
+2. Charges
+2.1 Freight: USD 18.00 per pallet.
+2.2 Fuel surcharge: 10% of freight charges.
+
+3. Payment. Monthly in arrears, 45 days.

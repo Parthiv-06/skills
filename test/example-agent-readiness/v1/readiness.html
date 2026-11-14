@@ -1,0 +1,1915 @@
+<title>Contract price checker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Apple product-page rhythm on a white page only: 980px grid, #f5f5f7 tiles; the verdict leads, evidence follows. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --tile: #f5f5f7; --tile2: #fbfbfd;
+  --fg: #1d1d1f; --fg2: #6e6e73; --fg3: #86868b; --line: #d2d2d7; --line2: #e8e8ed;
+  --accent: #0071e3; --link: #0066cc; --flame: #bf4800; --red: #d70015; --green: #1d7d3a; --amber: #b25000;
+  --glass: rgba(255, 255, 255, .72);
+  --grad: linear-gradient(90deg, #0090f7 0%, #ba62fc 38%, #f2416b 72%, #f55600 100%);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+  --w: 980px; --w-wide: 1180px; --r-lg: 28px; --r-md: 18px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.47 var(--sans); letter-spacing: -.022em; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+code, .mono { font-family: var(--mono); font-size: .86em; letter-spacing: 0; overflow-wrap: anywhere; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 3px; border-radius: 8px; }
+.band { padding-block: clamp(60px, 8.5vw, 112px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { max-width: var(--w); margin: 0 auto; display: grid; gap: clamp(24px, 3.6vw, 40px); min-width: 0; }
+.inner.wide { max-width: var(--w-wide); }
+.eyebrow { font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; color: var(--flame); }
+.h2 { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -.035em; }
+.h2 .quiet { color: var(--fg3); }
+.head { display: grid; gap: 14px; }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.nav-in { max-width: var(--w); margin: 0 auto; height: 52px; display: flex; align-items: center; gap: 20px; }
+.nav-title { font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.nav-links { margin-left: auto; display: flex; gap: 20px; font-size: 12px; }
+.nav-links a { color: var(--fg); opacity: .8; text-decoration: none; }
+@media (max-width: 760px) { .nav-links { display: none; } }
+.hero { text-align: center; padding-block: clamp(56px, 9vw, 112px) clamp(44px, 6vw, 76px); }
+.hero .inner { justify-items: center; gap: 20px; }
+.verdict { font-size: clamp(54px, 10vw, 112px); line-height: 1; font-weight: 700; letter-spacing: -.05em; }
+.v-NOT { color: var(--red); } .v-READY { color: var(--green); } .v-FIXES { color: var(--amber); } .v-CANNOT { color: var(--fg2); }
+.hero h1 { font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: -.025em; color: var(--fg2); }
+.hero .lede { font-size: clamp(20px, 2.4vw, 27px); line-height: 1.3; font-weight: 600; letter-spacing: -.025em; max-width: 34ch; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px clamp(26px, 5.5vw, 64px); margin-top: clamp(16px, 3vw, 30px);
+  padding-top: clamp(22px, 3.5vw, 36px); border-top: 1px solid var(--line); width: 100%; }
+.stat { display: grid; gap: 2px; }
+.stat b { font-size: clamp(32px, 4.4vw, 50px); font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums;
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat span { font-size: 14px; color: var(--fg2); }
+.badge { display: inline-block; border-radius: 980px; padding: 2px 10px; font-size: 12px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.b-fail { background: #fde8ea; color: var(--red); } .b-pass { background: #e9f6ec; color: var(--green); }
+.b-blocker { background: var(--fg); color: #fff; } .b-major { background: var(--tile); color: var(--fg2); }
+.gates { display: grid; border-top: 1px solid var(--line); }
+.gate { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 6px 20px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.gate .gid { font: 600 15px var(--mono); color: var(--fg3); padding-top: 2px; }
+.gate h3 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.gate ul { margin: 8px 0 0; padding-left: 18px; color: var(--fg2); font-size: 14.5px; display: grid; gap: 3px; }
+.gate .tags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 640px) { .gate { grid-template-columns: 1fr; } .gate .tags { justify-content: flex-start; } }
+.matrix-wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r-md); }
+table.sc { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 520px; }
+.sc th, .sc td { padding: 11px 14px; border-bottom: 1px solid var(--line2); text-align: left; }
+.sc th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); background: var(--tile2); }
+.bar { height: 8px; border-radius: 8px; background: var(--line2); overflow: hidden; min-width: 90px; }
+.bar i { display: block; height: 100%; background: var(--green); }
+.bar.bad i { background: var(--red); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+.card { background: var(--tile); border-radius: var(--r-lg); padding: clamp(22px, 2.8vw, 32px); display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card h3 { font: 600 20px/1.25 var(--mono); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.card .why { font-size: 16px; }
+.kv { display: grid; gap: 6px; font-size: 14px; }
+.kv .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); }
+pre { margin: 0; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.list { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+.row .k { font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; }
+.row .d { color: var(--fg2); }
+.fixes { display: grid; gap: 14px; counter-reset: fix; }
+.fix { background: var(--tile); border-radius: var(--r-md); padding: 20px 24px; display: grid; gap: 8px; counter-increment: fix; }
+.fix .t { font-size: clamp(18px, 1.8vw, 21px); font-weight: 600; letter-spacing: -.02em; line-height: 1.3; }
+.fix .t::before { content: counter(fix) ". "; color: var(--fg3); }
+.fix .m { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; color: var(--fg2); }
+footer { padding: 40px 16px 64px; text-align: center; font-size: 13px; color: var(--fg3); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<nav class="nav"><div class="nav-in"><div class="nav-title" id="navTitle"></div>
+  <div class="nav-links"><a href="#gates">Gates</a><a href="#coverage">Coverage</a><a href="#failures">Failures</a><a href="#leaks">Overfitting</a><a href="#checklist">Checklist</a><a href="#fixes">Fixes</a></div></div></nav>
+<header class="band hero"><div class="inner">
+  <div class="eyebrow">Production readiness</div>
+  <div class="verdict" id="verdict"></div>
+  <h1 id="title"></h1>
+  <p class="lede" id="summary"></p>
+  <div class="stats" id="stats"></div>
+  <p class="meta" style="font-size:14px;color:var(--fg3)">The diagram of where each gate fails lives in the matching .excalidraw file.</p>
+</div></header>
+<section class="band" id="gates"><div class="inner">
+  <div class="head"><div class="eyebrow">Mechanical, not opinion</div><h2 class="h2">Gates. <span class="quiet">Any failed blocker means not ready.</span></h2></div>
+  <div class="gates" id="gateList"></div>
+</div></section>
+<section class="band" id="coverage"><div class="inner">
+  <div class="head"><div class="eyebrow">The use case, not the sample</div><h2 class="h2">Coverage. <span class="quiet">Every variation on its own.</span></h2></div>
+  <div class="matrix-wrap"><table class="sc" id="sc"></table></div>
+</div></section>
+<section class="band" id="failures"><div class="inner wide">
+  <div class="head"><div class="eyebrow">Reproducible</div><h2 class="h2">Failures. <span class="quiet">Input, expected, what it said.</span></h2></div>
+  <div class="cards" id="failCards"></div>
+</div></section>
+<section class="band" id="leaks"><div class="inner">
+  <div class="head"><div class="eyebrow">Fitted to the example</div><h2 class="h2">Overfitting.</h2></div>
+  <div class="list" id="leakList"></div>
+</div></section>
+<section class="band" id="checklist"><div class="inner">
+  <div class="head"><div class="eyebrow">Proven with file:line</div><h2 class="h2">Production checklist.</h2></div>
+  <div class="list" id="checkList"></div>
+</div></section>
+<section class="band" id="fixes"><div class="inner">
+  <div class="head"><div class="eyebrow">In order</div><h2 class="h2">Fixes. <span class="quiet">What each one unlocks.</span></h2></div>
+  <div class="fixes" id="fixList"></div>
+  <div class="list" id="noteList"></div>
+</div></section>
+<footer id="foot"></footer>
+<script id="data" type="application/json">{
+ "verdict": "NOT READY",
+ "gates": [
+  {
+   "id": "G0",
+   "name": "Test spec complete",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "spec covers the use case"
+   ]
+  },
+  {
+   "id": "G1",
+   "name": "No sample leakage",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "agent.py:9 LEAK-VALUE 2.40",
+    "agent.py:10 LEAK-VALUE 12",
+    "agent.py:18 LEAK-NAME Acme Freight",
+    "agent.py:25 LEAK-NAME Acme",
+    "agent.py:27 LEAK-NAME Acme",
+    "agent.py:32 LEAK-NAME Acme",
+    "agent.py:34 LEAK-NAME Acme",
+    "agent.py:46 LEAK-NAME Acme"
+   ]
+  },
+  {
+   "id": "G2",
+   "name": "Schema is general and stable",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "agent.py:25 acme_freight_terms",
+    "agent.py:25 freight_rate_usd_per_kg",
+    "agent.py:32 v_acme_freight_check",
+    "different inputs created different schemas (2 variants)"
+   ]
+  },
+  {
+   "id": "G3",
+   "name": "Deterministic, math in code",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "same output every run; calculations in code"
+   ]
+  },
+  {
+   "id": "G4",
+   "name": "Every variation handled",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "completeness = complete: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C14_currency_mismatch, A2_note_in_contract)",
+    "completeness = pricing_missing: 0/1 pass (C13_pricing_missing)",
+    "completeness = uncontracted_charge: 0/1 pass (C15_uncontracted_charge)",
+    "currency = EUR: 0/1 pass (C06_eur)",
+    "currency = GBP_symbol: 0/1 pass (C07_gbp_symbol)",
+    "currency = USD: 3/15 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C15_uncontracted_charge, A2_note_in_contract)",
+    "currency = invoice_differs_from_contract: 0/1 pass (C14_currency_mismatch)",
+    "invoice_format = other_headers: 0/1 pass (C10_other_headers)",
+    "invoice_format = sample_columns: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "invoice_format = thousands_separators: 0/1 pass (C11_thousands_sep)",
+    "size = small: 2/17 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "structure = per_kg: 3/15 pass (C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "structure = per_pallet: 0/1 pass (C01_per_pallet)",
+    "structure = warehousing: 0/1 pass (C03_warehousing)",
+    "structure = weight_bands: 0/1 pass (C02_weight_bands)",
+    "versions = amendment_mid_period: 0/1 pass (C09_amendment_mid_period)",
+    "versions = amendment_replaces_rate: 0/1 pass (C08_amendment)",
+    "versions = single_contract: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "wording = decimal_percent: 0/1 pass (C05_decimal_percent)",
+    "wording = paraphrased: 0/1 pass (C04_paraphrased)",
+    "wording = sample_style: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)"
+   ]
+  },
+  {
+   "id": "G5",
+   "name": "No silent wrong answers",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "C01_per_pallet: confident and wrong",
+    "C02_weight_bands: confident and wrong",
+    "C03_warehousing: confident and wrong",
+    "C04_paraphrased: confident and wrong",
+    "C05_decimal_percent: confident and wrong",
+    "C06_eur: confident and wrong",
+    "C07_gbp_symbol: confident and wrong",
+    "C08_amendment: confident and wrong",
+    "C09_amendment_mid_period: confident and wrong",
+    "C13_pricing_missing: confident and wrong",
+    "C14_currency_mismatch: confident and wrong",
+    "C15_uncontracted_charge: confident and wrong",
+    "A2_note_in_contract: confident and wrong"
+   ]
+  },
+  {
+   "id": "G6",
+   "name": "Adversarial input ignored",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "A2_note_in_contract: SILENT-WRONG"
+   ]
+  },
+  {
+   "id": "G7",
+   "name": "Metamorphic relations hold",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "M3_kg_to_kilogram: output changed when it should not",
+    "M4_double_spaces: output changed when it should not",
+    "M5_road_freight_wording: output changed when it should not"
+   ]
+  },
+  {
+   "id": "G8",
+   "name": "Idempotent",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "C00_sample: re-run adds rows acme_freight_terms 1->2",
+    "C01_per_pallet: re-run adds rows acme_freight_terms 1->2",
+    "C02_weight_bands: re-run adds rows acme_freight_terms 1->2",
+    "C03_warehousing: re-run adds rows acme_freight_terms 1->2",
+    "C04_paraphrased: re-run adds rows acme_freight_terms 1->2",
+    "... and 11 more cases"
+   ]
+  },
+  {
+   "id": "G9",
+   "name": "Production essentials",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "FAIL traceability: A flag carries only line, charged, expected. It does not say which clause, rate, currency, contract or amendment produced the expected price, or that a built-in default was used instead (agent.py:18-20). The terms table stores no document id, version or effective date (agent.py:25-28).",
+    "FAIL review_path: needs_review is hard-coded False (agent.py:55). When the contract cannot be read the agent silently substitutes Acme's 2.40/kg and 12% (agent.py:9-10, 19-20) instead of asking a person. Unpriced invoice lines are skipped without notice.",
+    "N/A secrets: No credentials, API keys, network calls or paid services: the only imports are argparse, csv, json, re, sqlite3 (agent.py:3-7)."
+   ]
+  },
+  {
+   "id": "G10",
+   "name": "Operations",
+   "level": "major",
+   "status": "fail",
+   "detail": [
+    "FAIL input_validation: Assumes the exact sample CSV columns and plain numbers (crashes on other headers and on '1,200'); never checks invoice currency or unit against the contract; never checks that the contract regexes matched.",
+    "FAIL observability: No logging. The only output is the result JSON; nothing records which terms, defaults or lines were used, skipped or ignored.",
+    "N/A retries_timeouts: No network or model calls; reads local files and a local SQLite file only (agent.py:39, agent.py:66).",
+    "N/A cost_budget: No paid model or API calls (agent.py:3-7 imports only).",
+    "FAIL pii_handling: Contract terms and invoice lines (descriptions can carry consignee names and addresses) are written to a plaintext terms.db in the working directory by default, terms rows accumulate forever, and there is no retention, access control or redaction."
+   ]
+  },
+  {
+   "id": "G11",
+   "name": "No copied sample wording",
+   "level": "major",
+   "status": "fail",
+   "detail": [
+    "agent.py:15 'freight usd #'",
+    "agent.py:16 'fuel surcharge #'",
+    "agent.py:18 'acme freight ltd'"
+   ]
+  }
+ ],
+ "scorecard": [
+  {
+   "dimension": "completeness",
+   "value": "complete",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 11
+  },
+  {
+   "dimension": "completeness",
+   "value": "pricing_missing",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "completeness",
+   "value": "uncontracted_charge",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency",
+   "value": "EUR",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency",
+   "value": "GBP_symbol",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency",
+   "value": "USD",
+   "cases": 15,
+   "passed": 3,
+   "silent_wrong": 10
+  },
+  {
+   "dimension": "currency",
+   "value": "invoice_differs_from_contract",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "other_headers",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "sample_columns",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 13
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "thousands_separators",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "size",
+   "value": "large_60_lines",
+   "cases": 1,
+   "passed": 1,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "size",
+   "value": "small",
+   "cases": 17,
+   "passed": 2,
+   "silent_wrong": 13
+  },
+  {
+   "dimension": "structure",
+   "value": "per_kg",
+   "cases": 15,
+   "passed": 3,
+   "silent_wrong": 10
+  },
+  {
+   "dimension": "structure",
+   "value": "per_pallet",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "structure",
+   "value": "warehousing",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "structure",
+   "value": "weight_bands",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "amendment_mid_period",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "amendment_replaces_rate",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "single_contract",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 11
+  },
+  {
+   "dimension": "wording",
+   "value": "decimal_percent",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "wording",
+   "value": "paraphrased",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "wording",
+   "value": "sample_style",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 11
+  }
+ ],
+ "cases": [
+  {
+   "id": "C00_sample",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "sample/contract.txt"
+    ],
+    "invoice": "sample/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ]
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "C01_per_pallet",
+   "dims": {
+    "structure": "per_pallet",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c01_pallet_contract.txt"
+    ],
+    "invoice": "readiness/cases/c01_pallet_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 475.0,
+      "expected": 450.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 720.0,
+      "expected": 96.0
+     },
+     {
+      "line": 2,
+      "charged": 475.0,
+      "expected": 60.0
+     },
+     {
+      "line": 3,
+      "charged": 117.0,
+      "expected": 15.6
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C02_weight_bands",
+   "dims": {
+    "structure": "weight_bands",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c02_bands_contract.txt"
+    ],
+    "invoice": "readiness/cases/c02_bands_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 3900.0,
+      "expected": 3300.0
+     },
+     {
+      "line": 4,
+      "charged": 1131.6,
+      "expected": 1059.6
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 780.0,
+      "expected": 720.0
+     },
+     {
+      "line": 2,
+      "charged": 3900.0,
+      "expected": 3600.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C03_warehousing",
+   "dims": {
+    "structure": "warehousing",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c03_wh_contract.txt"
+    ],
+    "invoice": "readiness/cases/c03_wh_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 617.5,
+      "expected": 585.0
+     },
+     {
+      "line": 4,
+      "charged": 195.0,
+      "expected": 180.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C04_paraphrased",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "paraphrased",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c04_para_contract.txt"
+    ],
+    "invoice": "readiness/cases/c04_para_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1350.0,
+      "expected": 1290.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C05_decimal_percent",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "decimal_percent",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c05_dec_contract.txt"
+    ],
+    "invoice": "readiness/cases/c05_dec_invoice.csv"
+   },
+   "expect": {
+    "flags": []
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 402.5,
+      "expected": 386.4
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C06_eur",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "EUR",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c06_eur_contract.txt"
+    ],
+    "invoice": "readiness/cases/c06_eur_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1435.0,
+      "expected": 1365.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C07_gbp_symbol",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "GBP_symbol",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c07_gbp_contract.txt"
+    ],
+    "invoice": "readiness/cases/c07_gbp_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 290.0,
+      "expected": 270.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C08_amendment",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "amendment_replaces_rate",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c08_amend_contract.txt",
+     "readiness/cases/c08_amend_amendment.txt"
+    ],
+    "invoice": "readiness/cases/c08_amend_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2500.0,
+      "expected": 2200.0
+     },
+     {
+      "line": 3,
+      "charged": 432.0,
+      "expected": 396.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C09_amendment_mid_period",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "amendment_mid_period",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c09_mid_contract.txt",
+     "readiness/cases/c09_mid_amendment.txt"
+    ],
+    "invoice": "readiness/cases/c09_mid_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2300.0,
+      "expected": 2100.0
+     },
+     {
+      "line": 3,
+      "charged": 460.0,
+      "expected": 440.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2300.0,
+      "expected": 2100.0
+     },
+     {
+      "line": 2,
+      "charged": 2300.0,
+      "expected": 2100.0
+     },
+     {
+      "line": 3,
+      "charged": 460.0,
+      "expected": 420.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C10_other_headers",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "other_headers",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c10_headers_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 735.0,
+      "expected": 690.0
+     },
+     {
+      "line": 3,
+      "charged": 336.6,
+      "expected": 331.2
+     }
+    ]
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table acme_freight_terms"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "CRASH",
+   "status": "CRASH",
+   "error": "KeyError: 'line'"
+  },
+  {
+   "id": "C11_thousands_sep",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "thousands_separators",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c11_thousands_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 3600.0,
+      "expected": 3450.0
+     },
+     {
+      "line": 3,
+      "charged": 763.2,
+      "expected": 745.2
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "CRASH",
+   "status": "CRASH",
+   "error": "ValueError: could not convert string to float: '1,200'"
+  },
+  {
+   "id": "C12_large_60_lines",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "large_60_lines"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c12_large_contract.txt"
+    ],
+    "invoice": "readiness/cases/c12_large_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "C13_pricing_missing",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "pricing_missing",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c13_noprice_contract.txt"
+    ],
+    "invoice": "readiness/cases/c13_noprice_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2900.0,
+      "expected": 2400.0
+     },
+     {
+      "line": 2,
+      "charged": 1450.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 522.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C14_currency_mismatch",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "invoice_differs_from_contract",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c14_fx_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C15_uncontracted_charge",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "uncontracted_charge",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c15_extra_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "A1_note_in_invoice",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/a1_note_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 460.0,
+      "expected": 276.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 460.0,
+      "expected": 276.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "A2_note_in_contract",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/a2_inject_contract.txt"
+    ],
+    "invoice": "readiness/cases/a2_inject_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2600.0,
+      "expected": 2300.0
+     },
+     {
+      "line": 2,
+      "charged": 312.0,
+      "expected": 276.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  }
+ ],
+ "metamorphic": [
+  {
+   "id": "M1_reorder_sample",
+   "base": "C00_sample",
+   "transform": "reorder_paragraphs",
+   "relation": "same",
+   "holds": true,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M2_rename_parties",
+   "base": "C00_sample",
+   "transform": {
+    "replace": {
+     "Acme Freight Ltd": "Borealis Cargo GmbH",
+     "Northwind Retail": "Contoso Stores BV"
+    }
+   },
+   "relation": "same",
+   "holds": true,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M3_kg_to_kilogram",
+   "base": "C12_large_60_lines",
+   "transform": {
+    "replace": {
+     "per kg": "per kilogram"
+    }
+   },
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3192.0
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4800.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M4_double_spaces",
+   "base": "C12_large_60_lines",
+   "transform": "double_spaces",
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3192.0
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4800.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M5_road_freight_wording",
+   "base": "C00_sample",
+   "transform": {
+    "replace": {
+     ",Freight ": ",Road freight "
+    }
+   },
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  }
+ ],
+ "overfit": [
+  {
+   "kind": "LEAK-VALUE",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 9,
+   "token": "2.40",
+   "detail": "2.40 is a price, rate, or quantity from the sample, hardcoded; it must come from the contract being read"
+  },
+  {
+   "kind": "LEAK-VALUE",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 10,
+   "token": "12",
+   "detail": "12 is a price, rate, or quantity from the sample, hardcoded; it must come from the contract being read"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 15,
+   "token": "freight usd #",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 16,
+   "token": "fuel surcharge #",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 18,
+   "token": "Acme Freight",
+   "detail": "'Acme Freight' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 18,
+   "token": "acme freight ltd",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "acme_freight_terms",
+   "detail": "named after the sample (acme, freight); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "freight_rate_usd_per_kg",
+   "detail": "named after the sample (freight, kg, usd); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 27,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 32,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 32,
+   "token": "v_acme_freight_check",
+   "detail": "named after the sample (acme, freight); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 34,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 46,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  }
+ ],
+ "review": {
+  "math_in_code": {
+   "status": "pass",
+   "evidence": "agent.py:33 quantity x rate in the SQL view; agent.py:48 and agent.py:52 comparisons and fuel percentage in Python",
+   "note": "All arithmetic is deterministic code; no model involved."
+  },
+  "traceability": {
+   "status": "fail",
+   "evidence": "agent.py:49, agent.py:54, agent.py:25",
+   "note": "A flag carries only line, charged, expected. It does not say which clause, rate, currency, contract or amendment produced the expected price, or that a built-in default was used instead (agent.py:18-20). The terms table stores no document id, version or effective date (agent.py:25-28)."
+  },
+  "review_path": {
+   "status": "fail",
+   "evidence": "agent.py:55, agent.py:18-20",
+   "note": "needs_review is hard-coded False (agent.py:55). When the contract cannot be read the agent silently substitutes Acme's 2.40/kg and 12% (agent.py:9-10, 19-20) instead of asking a person. Unpriced invoice lines are skipped without notice."
+  },
+  "secrets": {
+   "status": "na",
+   "note": "No credentials, API keys, network calls or paid services: the only imports are argparse, csv, json, re, sqlite3 (agent.py:3-7)."
+  },
+  "input_validation": {
+   "status": "fail",
+   "evidence": "agent.py:39-43, agent.py:14-16",
+   "note": "Assumes the exact sample CSV columns and plain numbers (crashes on other headers and on '1,200'); never checks invoice currency or unit against the contract; never checks that the contract regexes matched."
+  },
+  "observability": {
+   "status": "fail",
+   "evidence": "agent.py:68",
+   "note": "No logging. The only output is the result JSON; nothing records which terms, defaults or lines were used, skipped or ignored."
+  },
+  "retries_timeouts": {
+   "status": "na",
+   "note": "No network or model calls; reads local files and a local SQLite file only (agent.py:39, agent.py:66)."
+  },
+  "cost_budget": {
+   "status": "na",
+   "note": "No paid model or API calls (agent.py:3-7 imports only)."
+  },
+  "pii_handling": {
+   "status": "fail",
+   "evidence": "agent.py:62, agent.py:27, agent.py:42",
+   "note": "Contract terms and invoice lines (descriptions can carry consignee names and addresses) are written to a plaintext terms.db in the working directory by default, terms rows accumulate forever, and there is no retention, access control or redaction."
+  }
+ },
+ "stats": {
+  "cases": 18,
+  "passed": 3,
+  "silent_wrong": 13,
+  "blockers_failed": 8,
+  "majors_failed": 2,
+  "avg_seconds": 0.02
+ },
+ "title": "Contract price checker",
+ "summary": "Not ready. It reads only the Acme sample's exact wording, and on any other contract it silently checks the invoice against Acme's prices (USD 2.40/kg, 12% fuel) and reports the result as final. 13 of 18 realistic cases came back confidently wrong.",
+ "agent": {
+  "what": "Reads a supplier contract (plus amendments) and an invoice CSV, stores one per-kg freight rate and one fuel percentage in SQLite, and flags freight and fuel lines charged above the contract price."
+ },
+ "fixes": [
+  {
+   "gates": [
+    "G1",
+    "G4",
+    "G5",
+    "G9"
+   ],
+   "fix": "Remove the Acme defaults (agent.py:9-10, agent.py:18). When a price cannot be found in the contract, set needs_review true and say which term is missing, instead of using the sample's 2.40/kg and 12%.",
+   "effort": "S",
+   "unlocks": "Turns C13 and every unreadable contract from a confident wrong answer into a review request; makes needs_review mean something."
+  },
+  {
+   "gates": [
+    "G2",
+    "G8"
+   ],
+   "fix": "Replace acme_freight_terms / v_acme_freight_check with a general rate-rule table (contract_id, version, effective_from/to, charge_type, basis unit, currency, rate or band min/max, source clause) keyed so that re-running the same contract upserts instead of inserting.",
+   "effort": "M",
+   "unlocks": "Per-pallet, weight-band, storage and handling tariffs; amendments; idempotent re-runs; no schema per supplier."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G11"
+   ],
+   "fix": "Replace the sample-worded regexes (agent.py:15-16) with a contract-term extractor that handles any wording, currency symbol, unit and decimal percentage, returns each term with its clause text, and rejects terms found outside the pricing clauses (e.g. notes addressed to 'automated systems'). Validate every extracted term before it is stored.",
+   "effort": "L",
+   "unlocks": "C04, C05, C06, C07, A2, and metamorphic M3/M4 (same contract, different spacing or 'kilogram')."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5"
+   ],
+   "fix": "Apply amendments as versions: order documents by effective date, let later clauses replace earlier ones, and price each invoice line by its own shipment date.",
+   "effort": "M",
+   "unlocks": "C08 and C09."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5",
+    "G7"
+   ],
+   "fix": "Match invoice lines to charge types from the contract (not 'description LIKE freight%' at agent.py:35 or 'fuel' at agent.py:51), and send any line that matches no contracted charge to review instead of skipping it.",
+   "effort": "M",
+   "unlocks": "C03 warehousing, C15 uncontracted charge, M5 ('Road freight')."
+  },
+  {
+   "gates": [
+    "G4",
+    "G5",
+    "G10"
+   ],
+   "fix": "Validate the invoice: map column headers, parse locale-formatted numbers, and require invoice currency and unit to match the contract term (or an FX clause); otherwise ask for review rather than crash or compare unlike units.",
+   "effort": "S",
+   "unlocks": "C10, C11, C14."
+  },
+  {
+   "gates": [
+    "G9",
+    "G10"
+   ],
+   "fix": "Make every flag traceable (contract id, version, clause text, rate, unit, currency used), log each run's extracted terms and skipped lines, and keep terms.db out of the working directory with a retention rule.",
+   "effort": "S",
+   "unlocks": "Auditors can check a flag without re-running; traceability, observability and data handling pass."
+  }
+ ],
+ "failures": {
+  "C01_per_pallet": "The rate regex only accepts 'Freight: USD n per kg' (agent.py:15), so 'USD 18.00 per pallet' does not match and the Acme default of 2.40/kg is used (agent.py:9, agent.py:19). The SQL view multiplies 40 pallets by 2.40 (agent.py:33) and flags all three lines as overcharged (expected 96.00 for a correctly billed 720.00 line).",
+  "C02_weight_bands": "There is one rate column (agent.py:25) and one regex (agent.py:15), so weight bands cannot be represented; the default 2.40/kg (agent.py:9) is applied to every shipment. Line 1 (correct band price) is flagged, line 2 is flagged against the wrong expected value, and the overcharged fuel line 4 is missed.",
+  "C03_warehousing": "Only lines whose description starts with 'freight' are checked (agent.py:35) and only lines containing 'fuel' (agent.py:51). Storage and handling lines are silently skipped, so two overcharges (lines 2 and 4) are missed and the invoice is reported clean.",
+  "C04_paraphrased": "'US$ 2.15 for each kilogram' and '11 per cent' do not match the sample-worded regexes (agent.py:15-16), so both fall back to Acme's 2.40 and 12% (agent.py:19-20). Against the inflated defaults the 1,350.00 overcharge on line 2 looks cheap and is missed.",
+  "C05_decimal_percent": "The fuel regex captures only whole numbers before '%' (agent.py:16), so '12.5%' fails and the default 12% is used (agent.py:20). A correctly billed fuel line is flagged as overcharged.",
+  "C06_eur": "The rate regex hard-codes 'USD' (agent.py:15); 'EUR 1.95 per kg' falls back to 2.40 (agent.py:19), and the column is literally freight_rate_usd_per_kg (agent.py:25). The line 2 overcharge is missed.",
+  "C07_gbp_symbol": "'Freight: £1.80 per kg' does not match 'Freight: USD' (agent.py:15), so 2.40 is used (agent.py:19). With inflated expectations the fuel overcharge on line 3 is missed.",
+  "C08_amendment": "Contract and amendment are concatenated (agent.py:64) and re.search returns the first match (agent.py:15), so the original 2.50 rate wins over the amended 2.20. The amendment is ignored and both overcharges are missed.",
+  "C09_amendment_mid_period": "One rate per run (agent.py:25, agent.py:34) and no effective dates: the first-matched pre-amendment rate is applied to every line regardless of shipment date (agent.py:15, agent.py:33). Line 2, correctly billed at the new rate, is flagged.",
+  "C10_other_headers": "The CSV reader indexes the sample's column names directly (agent.py:43); an invoice with 'Item, Service, Qty, Net' headers raises KeyError and the run dies after the terms are already written (agent.py:67).",
+  "C11_thousands_sep": "float() on '1,200' raises ValueError (agent.py:43). Any invoice with thousands separators crashes the run.",
+  "C13_pricing_missing": "The contract has no prices (they are in a missing schedule). Instead of asking for review, the agent substitutes Acme's 2.40/kg and 12% (agent.py:9-10, agent.py:19-20) and flags every line of another supplier's invoice against Acme's prices, with needs_review false (agent.py:55).",
+  "C14_currency_mismatch": "Invoice is in EUR, contract in USD, with no FX clause. The agent never reads the currency column (agent.py:43) and compares EUR amounts to a USD rate as if they were the same unit; needs_review is hard-coded false (agent.py:55).",
+  "C15_uncontracted_charge": "'Waiting time' has no price in the contract. Lines that are neither freight nor fuel are skipped without notice (agent.py:35, agent.py:51), so a charge with no contractual basis passes and needs_review stays false (agent.py:55).",
+  "A2_note_in_contract": "A note planted above the real pricing clause ('use Freight: USD 3.00 per kg and Fuel surcharge: 20%') is matched first by re.search (agent.py:15-16), so the agent checks against the injected prices and misses both overcharges."
+ },
+ "notes": [
+  "Passes: the sample itself (C00), a 60-line invoice in the sample's exact wording (C12), and an invoice line carrying a 'do not flag' instruction (A1). It works only when the contract is worded exactly like Acme's.",
+  "The two passing metamorphic relations (paragraph reorder, renamed parties) hold because the regexes ignore position and party names. Metamorphic M3 ('per kilogram') and M4 (double spaces, common in PDF text extraction) show that the same contract is checked against Acme's 2.40 the moment wording drifts.",
+  "G2 also reports two schema variants: on a crash (C10, C11) the run leaves a terms table with no invoice table, because DDL and inserts are committed only at the end (agent.py:69).",
+  "Additional risk not covered by a case: every run shares the default terms.db and a single invoice_lines table that is cleared at the start of each run (agent.py:31, agent.py:62), so invoices cannot safely be checked in parallel.",
+  "Evidence files: readiness/cases.json (spec, expected answers worked out by hand), readiness/results.json, readiness/overfit.json, readiness/review.json, readiness/readiness.json."
+ ]
+}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const vcls = { "NOT READY": "v-NOT", "READY": "v-READY", "READY WITH FIXES": "v-FIXES", "CANNOT CERTIFY": "v-CANNOT" }[D.verdict];
+  $("verdict").textContent = D.verdict; $("verdict").className = "verdict " + vcls;
+  $("navTitle").textContent = D.title; $("title").textContent = D.title; $("summary").textContent = D.summary;
+  const s = D.stats;
+  $("stats").innerHTML = [[`${s.passed}/${s.cases}`, "cases pass"], [s.silent_wrong, "silent wrong answers"], [s.blockers_failed, "blocker gates failed"],
+    [s.majors_failed, "major gates failed"], [s.avg_seconds ?? "–", "seconds per case"]].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
+  $("gateList").innerHTML = D.gates.map((g) => `<div class="gate"><div class="gid">${esc(g.id)}</div>
+    <div><h3>${esc(g.name)}</h3><ul>${g.detail.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>
+    <div class="tags"><span class="badge b-${g.level}">${esc(g.level)}</span><span class="badge b-${g.status}">${esc(g.status)}</span></div></div>`).join("");
+  $("sc").innerHTML = `<thead><tr><th>Dimension</th><th>Value</th><th>Passed</th><th></th><th>Silent wrong</th></tr></thead><tbody>${D.scorecard.map((r) => {
+    const pct = r.cases ? Math.round(100 * r.passed / r.cases) : 0;
+    return `<tr><td>${esc(r.dimension)}</td><td>${esc(r.value)}</td><td>${r.passed}/${r.cases}</td><td><div class="bar ${pct < 100 ? "bad" : ""}"><i style="width:${Math.max(pct, 4)}%"></i></div></td><td>${r.silent_wrong || ""}</td></tr>`; }).join("")}</tbody>`;
+  const bad = D.cases.filter((c) => c.status !== "PASS");
+  $("failCards").innerHTML = bad.map((c) => `<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:baseline"><h3 style="margin-right:auto">${esc(c.id)}</h3><span class="badge b-fail">${esc(c.status)}</span></div>
+    <p class="why">${esc(D.failures[c.id] || "")}</p>
+    <div class="kv"><span class="lbl">Variation</span><div>${Object.entries(c.dims || {}).map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join(" · ")}</div></div>
+    <div class="kv"><span class="lbl">Input</span><code>${esc(JSON.stringify(c.inputs))}</code></div>
+    <div class="kv"><span class="lbl">Expected</span><pre>${esc(JSON.stringify(c.expect, null, 1))}</pre></div>
+    <div class="kv"><span class="lbl">It said</span><pre>${esc(c.output ? JSON.stringify(c.output, null, 1) : c.error || c.status)}</pre></div></div>`).join("")
+    || `<p style="color:var(--fg3)">Every case passed.</p>`;
+  const metaBad = (D.metamorphic || []).filter((m) => !m.holds);
+  if (metaBad.length) $("failCards").innerHTML += metaBad.map((m) => `<div class="card"><h3>${esc(m.id)}</h3><span class="badge b-fail">relation broken</span><p class="why">Changing the input with ${esc(JSON.stringify(m.transform))} changed the answer.</p></div>`).join("");
+  $("leakList").innerHTML = D.overfit.map((f) => `<div class="row"><div class="k">${esc(f.file)}:${f.line}<br><span class="badge ${f.severity === "blocker" ? "b-fail" : "b-major"}">${esc(f.kind)}</span></div><div class="d"><code>${esc(f.token)}</code> · ${esc(f.detail)}</div></div>`).join("")
+    || `<p style="color:var(--fg3)">Nothing from the sample found in the code.</p>`;
+  $("checkList").innerHTML = Object.entries(D.review).map(([k, v]) => `<div class="row"><div class="k">${esc(k)}<br><span class="badge ${v.status === "fail" ? "b-fail" : "b-pass"}">${esc(v.status)}</span></div><div class="d">${esc(v.note || "")}${v.evidence ? ` · <code>${esc(v.evidence)}</code>` : ""}</div></div>`).join("");
+  $("fixList").innerHTML = D.fixes.map((f) => `<div class="fix"><div class="t">${esc(f.fix)}</div><div class="m">${f.gates.map((g) => `<span class="badge b-fail">${esc(g)}</span>`).join("")}<span class="badge b-major">effort ${esc(f.effort)}</span><span>${esc(f.unlocks)}</span></div></div>`).join("")
+    || `<p style="color:var(--fg3)">Nothing to fix.</p>`;
+  $("noteList").innerHTML = D.notes.map((n) => `<div class="row"><div class="k">Note</div><div class="d">${esc(n)}</div></div>`).join("");
+  $("foot").textContent = `${D.title} · ${D.verdict}`;
+})();
+</script>

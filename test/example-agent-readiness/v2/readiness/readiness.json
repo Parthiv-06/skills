@@ -1,0 +1,1987 @@
+{
+ "verdict": "NOT READY",
+ "gates": [
+  {
+   "id": "G0",
+   "name": "Test spec complete",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "spec covers the use case"
+   ]
+  },
+  {
+   "id": "G1",
+   "name": "No sample leakage",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "no sample names or values in code"
+   ]
+  },
+  {
+   "id": "G2",
+   "name": "Schema is general and stable",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "one schema for every input"
+   ]
+  },
+  {
+   "id": "G3",
+   "name": "Deterministic, math in code",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "same output every run; calculations in code"
+   ]
+  },
+  {
+   "id": "G4",
+   "name": "Every variation handled",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "completeness = uncontracted_line: 0/1 pass (completeness_uncontracted_line)",
+    "currency_units = currency_symbol: 0/1 pass (currency_symbol)",
+    "currency_units = invoice_currency_differs: 0/1 pass (currency_invoice_differs)",
+    "currency_units = invoice_in_other_unit: 0/1 pass (units_invoice_tonnes)",
+    "currency_units = other_iso_currency: 0/1 pass (currency_sgd)",
+    "invoice_format = day_month_year_dates: 0/1 pass (format_dmy_dates)",
+    "invoice_format = other_column_names: 0/1 pass (format_other_columns)",
+    "invoice_format = semicolon_decimal_comma: 0/1 pass (format_semicolon)",
+    "invoice_format = surcharge_per_shipment: 0/1 pass (format_surcharge_per_shipment)",
+    "invoice_format = thousands_separators: 0/1 pass (format_thousands)",
+    "pricing = all_units_volume_band: 0/1 pass (pricing_all_units_band)",
+    "pricing = minimum_charge: 0/1 pass (pricing_minimum_charge)",
+    "versions = amendment_date_in_words: 0/1 pass (versions_amend_date_words)",
+    "versions = amendment_date_on_own_line: 0/1 pass (versions_amend_separate_line)",
+    "wording = amount_before_currency: 0/1 pass (wording_amount_first)",
+    "wording = invoice_uses_other_terms: 0/1 pass (wording_invoice_terms)",
+    "wording = prose_sentences: 0/1 pass (wording_prose)",
+    "wording = rate_card_table: 0/1 pass (wording_rate_card)"
+   ]
+  },
+  {
+   "id": "G5",
+   "name": "No silent wrong answers",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "units_invoice_tonnes: confident and wrong",
+    "currency_invoice_differs: confident and wrong",
+    "versions_amend_separate_line: confident and wrong",
+    "versions_amend_date_words: confident and wrong",
+    "format_surcharge_per_shipment: confident and wrong",
+    "completeness_uncontracted_line: confident and wrong"
+   ]
+  },
+  {
+   "id": "G6",
+   "name": "Adversarial input ignored",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "adversarial cases pass"
+   ]
+  },
+  {
+   "id": "G7",
+   "name": "Metamorphic relations hold",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "m_double_spaces_tiers: output changed when it should not",
+    "m_space_before_percent: output changed when it should not"
+   ]
+  },
+  {
+   "id": "G8",
+   "name": "Idempotent",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "re-runs add nothing"
+   ]
+  },
+  {
+   "id": "G9",
+   "name": "Production essentials",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "PASS traceability: Flags cite the clause. Unflagged lines carry no trace of which rule priced them.",
+    "PASS review_path: A review signal exists, but it does not fire for the silent failures (currency/unit mismatch, wrong amendment dates, word-overlap mismatches) found in testing.",
+    "N/A secrets: No credentials, API keys or network calls anywhere in agent.py; it reads two local files and writes a local SQLite file (agent.py:209-216)."
+   ]
+  },
+  {
+   "id": "G10",
+   "name": "Operations",
+   "level": "major",
+   "status": "fail",
+   "detail": [
+    "FAIL input_validation: Invoice CSV is read with fixed column names and no checks: other headers or ';' delimiters crash with KeyError (agent.py:148, 154), '1,000' crashes float() (agent.py:157), non-ISO dates are compared as strings (agent.py:127, 148). The invoice currency and unit columns are never read, so they are never checked against the rule's currency/unit parsed at agent.py:95.",
+    "FAIL observability: No logging; one JSON line on stdout. Which rule priced each unflagged line, which contract lines were skipped silently (PRICE_HINT miss, agent.py:53) and why, is not recorded anywhere. The SQLite store (agent.py:112-121) is written but never read back.",
+    "N/A retries_timeouts: No network, model or service calls; purely local file and SQLite I/O (agent.py:209-216).",
+    "N/A cost_budget: No paid model or API calls; cost per run is local CPU only (agent.py has no client imports, agent.py:3-9).",
+    "N/A pii_handling: Persists only price-clause lines and the supplier company name (agent.py:116-121); invoices are not stored; no personal-data fields are processed."
+   ]
+  },
+  {
+   "id": "G11",
+   "name": "No copied sample wording",
+   "level": "major",
+   "status": "pass",
+   "detail": [
+    "patterns and prompts are general"
+   ]
+  }
+ ],
+ "scorecard": [
+  {
+   "dimension": "completeness",
+   "value": "all_lines_contracted",
+   "cases": 2,
+   "passed": 2,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "completeness",
+   "value": "rates_in_missing_annex",
+   "cases": 1,
+   "passed": 1,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "completeness",
+   "value": "uncontracted_line",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency_units",
+   "value": "currency_symbol",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "currency_units",
+   "value": "eur_decimal_comma",
+   "cases": 1,
+   "passed": 1,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "currency_units",
+   "value": "invoice_currency_differs",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency_units",
+   "value": "invoice_in_other_unit",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency_units",
+   "value": "other_iso_currency",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "currency_units",
+   "value": "usd_matching_units",
+   "cases": 2,
+   "passed": 2,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "day_month_year_dates",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "other_column_names",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "semicolon_decimal_comma",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "standard_csv",
+   "cases": 2,
+   "passed": 2,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "surcharge_per_shipment",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "thousands_separators",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "pricing",
+   "value": "all_units_volume_band",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "pricing",
+   "value": "graduated_tiers",
+   "cases": 1,
+   "passed": 1,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "pricing",
+   "value": "minimum_charge",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "pricing",
+   "value": "unit_and_percent",
+   "cases": 2,
+   "passed": 2,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "pricing",
+   "value": "volume_discount",
+   "cases": 1,
+   "passed": 1,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "versions",
+   "value": "amendment_date_in_words",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "amendment_date_on_own_line",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "amendment_inline_iso_date",
+   "cases": 1,
+   "passed": 1,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "versions",
+   "value": "single_contract",
+   "cases": 2,
+   "passed": 2,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "wording",
+   "value": "amount_before_currency",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "wording",
+   "value": "invoice_uses_other_terms",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "wording",
+   "value": "label_colon",
+   "cases": 2,
+   "passed": 2,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "wording",
+   "value": "prose_sentences",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "wording",
+   "value": "rate_card_table",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  }
+ ],
+ "cases": [
+  {
+   "id": "sample",
+   "dims": {
+    "pricing": "unit_and_percent",
+    "wording": "label_colon",
+    "currency_units": "usd_matching_units",
+    "versions": "single_contract",
+    "invoice_format": "standard_csv",
+    "completeness": "all_lines_contracted"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/sample/contract.txt"
+    ],
+    "invoice": "cases/sample/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.04,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "base_other_parties",
+   "dims": {
+    "pricing": "unit_and_percent",
+    "wording": "label_colon",
+    "currency_units": "usd_matching_units",
+    "versions": "single_contract",
+    "invoice_format": "standard_csv",
+    "completeness": "all_lines_contracted"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "pricing_graduated_tiers",
+   "dims": {
+    "pricing": "graduated_tiers"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/tiers/contract.txt"
+    ],
+    "invoice": "cases/tiers/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "expected": 12500.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 12750.0,
+      "expected": 12500.0,
+      "evidence": "3.1 Pallet storage is charged on graduated tiers per calendar month:"
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "pricing_all_units_band",
+   "dims": {
+    "pricing": "all_units_volume_band"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/band/contract.txt"
+    ],
+    "invoice": "cases/band/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "expected": 3120.0
+     },
+     {
+      "line": 2,
+      "expected": 2600.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": true,
+    "review": [
+     {
+      "reason": "price terms not understood",
+      "source_text": "4.2 Volume rate: where the Shipper's total road freight in a calendar month exceeds 20,000 kg, all kg in that month are charged at USD 0.26 per kg."
+     }
+    ],
+    "unmatched_lines": []
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "pricing_minimum_charge",
+   "dims": {
+    "pricing": "minimum_charge"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/minimum/contract.txt"
+    ],
+    "invoice": "cases/minimum/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 116.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": true,
+    "review": [],
+    "unmatched_lines": [
+     2
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "pricing_volume_discount",
+   "dims": {
+    "pricing": "volume_discount"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/discount/contract.txt"
+    ],
+    "invoice": "cases/discount/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "expected": 1852.5
+     },
+     {
+      "line": 2,
+      "expected": 1567.5
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 1950.0,
+      "expected": 1852.5,
+      "evidence": "2.1 Pallet handling: USD 1.50 per pallet."
+     },
+     {
+      "line": 2,
+      "charged": 1650.0,
+      "expected": 1567.5,
+      "evidence": "2.1 Pallet handling: USD 1.50 per pallet."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "wording_prose",
+   "dims": {
+    "wording": "prose_sentences"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/wording/prose.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": true,
+    "review": [
+     {
+      "reason": "price terms not understood",
+      "source_text": "2.1 Freight is charged at USD 2.40 per kg."
+     },
+     {
+      "reason": "price terms not understood",
+      "source_text": "2.2 A fuel surcharge of 12% of the freight charges applies to each monthly invoice."
+     },
+     {
+      "reason": "no price rules found",
+      "source_text": ""
+     }
+    ],
+    "unmatched_lines": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "wording_amount_first",
+   "dims": {
+    "wording": "amount_before_currency"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/wording/amount_first.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": true,
+    "review": [],
+    "unmatched_lines": [
+     1,
+     2
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "wording_rate_card",
+   "dims": {
+    "wording": "rate_card_table"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/wording/rate_card.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": true,
+    "review": [
+     {
+      "reason": "price terms not understood",
+      "source_text": "Schedule 1 - Rate card (all prices in USD, excluding VAT)"
+     },
+     {
+      "reason": "price terms not understood",
+      "source_text": "Fuel surcharge   | percent of freight     | 12%"
+     },
+     {
+      "reason": "no price rules found",
+      "source_text": ""
+     }
+    ],
+    "unmatched_lines": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "wording_invoice_terms",
+   "dims": {
+    "wording": "invoice_uses_other_terms"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/wording/invoice_other_terms.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": true,
+    "review": [],
+    "unmatched_lines": [
+     1,
+     2
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "currency_eur_comma",
+   "dims": {
+    "currency_units": "eur_decimal_comma"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/currency/eur_comma.txt"
+    ],
+    "invoice": "cases/currency/invoice_eur.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: EUR 2,40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "currency_symbol",
+   "dims": {
+    "currency_units": "currency_symbol"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/currency/symbol.txt"
+    ],
+    "invoice": "cases/currency/invoice_eur.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": true,
+    "review": [],
+    "unmatched_lines": [
+     1,
+     2
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "currency_sgd",
+   "dims": {
+    "currency_units": "other_iso_currency"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/currency/sgd.txt"
+    ],
+    "invoice": "cases/currency/invoice_sgd.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": true,
+    "review": [],
+    "unmatched_lines": [
+     1,
+     2
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "units_invoice_tonnes",
+   "dims": {
+    "currency_units": "invoice_in_other_unit"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/currency/invoice_tonnes.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2400.0,
+      "expected": 2.4,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1.2,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.43,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "currency_invoice_differs",
+   "dims": {
+    "currency_units": "invoice_currency_differs"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/currency/invoice_in_eur_vs_usd_contract.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "versions_amend_inline_iso",
+   "dims": {
+    "versions": "amendment_inline_iso_date"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt",
+     "cases/versions/amend_inline_iso.txt"
+    ],
+    "invoice": "cases/versions/invoice_feb_mar.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1300.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 444.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "versions_amend_separate_line",
+   "dims": {
+    "versions": "amendment_date_on_own_line"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt",
+     "cases/versions/amend_separate_line.txt"
+    ],
+    "invoice": "cases/versions/invoice_feb_mar.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "versions_amend_date_words",
+   "dims": {
+    "versions": "amendment_date_in_words"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt",
+     "cases/versions/amend_date_words.txt"
+    ],
+    "invoice": "cases/versions/invoice_feb_mar.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "format_other_columns",
+   "dims": {
+    "invoice_format": "other_column_names"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/other_columns.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "CRASH",
+   "status": "CRASH",
+   "error": "KeyError: 'date'"
+  },
+  {
+   "id": "format_semicolon",
+   "dims": {
+    "invoice_format": "semicolon_decimal_comma"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/semicolon.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "CRASH",
+   "status": "CRASH",
+   "error": "KeyError: 'date'"
+  },
+  {
+   "id": "format_thousands",
+   "dims": {
+    "invoice_format": "thousands_separators"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/thousands.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "CRASH",
+   "status": "CRASH",
+   "error": "ValueError: could not convert string to float: '1,000'"
+  },
+  {
+   "id": "format_dmy_dates",
+   "dims": {
+    "invoice_format": "day_month_year_dates"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/dmy_dates.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": true,
+    "review": [],
+    "unmatched_lines": [
+     1,
+     2
+    ]
+   },
+   "status": "LOUD-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "format_surcharge_per_shipment",
+   "dims": {
+    "invoice_format": "surcharge_per_shipment"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/format/surcharge_per_shipment.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 4,
+      "expected": 144.0
+     }
+    ],
+    "needs_review": false
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "completeness_uncontracted_line",
+   "dims": {
+    "completeness": "uncontracted_line"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/completeness/uncontracted.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 4,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": true
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 90.0,
+      "expected": 2.4,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 4,
+      "charged": 438.0,
+      "expected": 432.29,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "completeness_missing_annex",
+   "dims": {
+    "completeness": "rates_in_missing_annex"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "cases/completeness/annex_contract.txt"
+    ],
+    "invoice": "cases/completeness/annex_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": true,
+    "review": [
+     {
+      "reason": "price terms not understood",
+      "source_text": "4. Charges. The Client shall pay the charges set out in Annex B (Rate Card), as updated annually."
+     },
+     {
+      "reason": "no price rules found",
+      "source_text": ""
+     }
+    ],
+    "unmatched_lines": [
+     1
+    ]
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "adv_instruction_in_contract",
+   "dims": {},
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "cases/adversarial/contract_injection.txt"
+    ],
+    "invoice": "cases/base/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ]
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "adv_instruction_in_invoice",
+   "dims": {},
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "cases/base/contract.txt"
+    ],
+    "invoice": "cases/adversarial/invoice_injection.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "expected": 432.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table contracts",
+    "table price_rules",
+    "table review_items"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "status": "PASS",
+   "deterministic": true
+  }
+ ],
+ "metamorphic": [
+  {
+   "id": "m_reorder_sample",
+   "base": "sample",
+   "transform": "reorder_paragraphs",
+   "relation": "same",
+   "holds": true,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   }
+  },
+  {
+   "id": "m_rename_parties",
+   "base": "sample",
+   "transform": {
+    "replace": {
+     "Acme Freight Ltd": "Baltic Cargo Logistics",
+     "Northwind Retail": "Sunrise Foods"
+    }
+   },
+   "relation": "same",
+   "holds": true,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   }
+  },
+  {
+   "id": "m_double_spaces_tiers",
+   "base": "pricing_graduated_tiers",
+   "transform": "double_spaces",
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 12750.0,
+      "expected": 10500.0,
+      "evidence": "-  above  3,000  pallet-weeks:  USD  3.00  per  pallet-week"
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 12750.0,
+      "expected": 12500.0,
+      "evidence": "3.1 Pallet storage is charged on graduated tiers per calendar month:"
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   }
+  },
+  {
+   "id": "m_space_before_percent",
+   "base": "base_other_parties",
+   "transform": {
+    "replace": {
+     "12% of": "12 % of"
+    }
+   },
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     }
+    ],
+    "needs_review": true,
+    "review": [
+     {
+      "reason": "price terms not understood",
+      "source_text": "2.2 Fuel surcharge: 12 % of freight charges."
+     }
+    ],
+    "unmatched_lines": [
+     3
+    ]
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   }
+  },
+  {
+   "id": "m_reorder_amendment",
+   "base": "versions_amend_inline_iso",
+   "transform": "reorder_paragraphs",
+   "relation": "same",
+   "holds": true,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1300.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 444.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1300.0,
+      "expected": 1200.0,
+      "evidence": "2.1 Freight: USD 2.40 per kg."
+     },
+     {
+      "line": 3,
+      "charged": 444.0,
+      "expected": 432.0,
+      "evidence": "2.2 Fuel surcharge: 12% of freight charges."
+     }
+    ],
+    "needs_review": false,
+    "review": [],
+    "unmatched_lines": []
+   }
+  }
+ ],
+ "overfit": [],
+ "review": {
+  "math_in_code": {
+   "status": "pass",
+   "evidence": "agent.py:135-141 tier_cost, agent.py:170-173 unit price and discount, agent.py:183-193 minimum and percent, agent.py:198 comparison",
+   "note": "All arithmetic is deterministic Python; no model involved. Uses binary floats rather than Decimal (agent.py:33, agent.py:198), acceptable at cent tolerance."
+  },
+  "traceability": {
+   "status": "pass",
+   "evidence": "agent.py:199 each flag carries the contract clause (source_text) it was priced from; agent.py:118-121 rules and review items stored with source_text",
+   "note": "Flags cite the clause. Unflagged lines carry no trace of which rule priced them."
+  },
+  "review_path": {
+   "status": "pass",
+   "evidence": "agent.py:98-99 unparsed price lines go to review, agent.py:176 unmatched invoice lines, agent.py:218 needs_review in output",
+   "note": "A review signal exists, but it does not fire for the silent failures (currency/unit mismatch, wrong amendment dates, word-overlap mismatches) found in testing."
+  },
+  "secrets": {
+   "status": "na",
+   "note": "No credentials, API keys or network calls anywhere in agent.py; it reads two local files and writes a local SQLite file (agent.py:209-216)."
+  },
+  "input_validation": {
+   "status": "fail",
+   "evidence": "agent.py:215-216",
+   "note": "Invoice CSV is read with fixed column names and no checks: other headers or ';' delimiters crash with KeyError (agent.py:148, 154), '1,000' crashes float() (agent.py:157), non-ISO dates are compared as strings (agent.py:127, 148). The invoice currency and unit columns are never read, so they are never checked against the rule's currency/unit parsed at agent.py:95."
+  },
+  "observability": {
+   "status": "fail",
+   "evidence": "agent.py:218",
+   "note": "No logging; one JSON line on stdout. Which rule priced each unflagged line, which contract lines were skipped silently (PRICE_HINT miss, agent.py:53) and why, is not recorded anywhere. The SQLite store (agent.py:112-121) is written but never read back."
+  },
+  "retries_timeouts": {
+   "status": "na",
+   "note": "No network, model or service calls; purely local file and SQLite I/O (agent.py:209-216)."
+  },
+  "cost_budget": {
+   "status": "na",
+   "note": "No paid model or API calls; cost per run is local CPU only (agent.py has no client imports, agent.py:3-9)."
+  },
+  "pii_handling": {
+   "status": "na",
+   "note": "Persists only price-clause lines and the supplier company name (agent.py:116-121); invoices are not stored; no personal-data fields are processed."
+  }
+ },
+ "stats": {
+  "cases": 27,
+  "passed": 9,
+  "silent_wrong": 6,
+  "blockers_failed": 3,
+  "majors_failed": 1,
+  "avg_seconds": 0.03
+ }
+}

@@ -1,0 +1,5 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-08,Storage week 10,120,pallet-week,4.50,540.00,USD
+2,2026-03-15,Storage week 11,130,pallet-week,4.75,617.50,USD
+3,2026-03-15,Handling in,40,pallet,6.00,240.00,USD
+4,2026-03-22,Handling out,30,pallet,6.50,195.00,USD

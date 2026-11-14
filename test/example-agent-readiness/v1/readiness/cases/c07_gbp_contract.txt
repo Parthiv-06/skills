@@ -1,0 +1,11 @@
+MASTER SERVICES AGREEMENT
+Between Pennine Express Ltd ("Carrier") and Contoso Stores BV ("Customer")
+Effective date: 2026-01-01
+
+1. Scope. Carrier transports Customer goods between Northern England depots.
+
+2. Pricing
+2.1 Freight: £1.80 per kg.
+2.2 Fuel surcharge: 15% of freight charges.
+
+3. Invoicing. Monthly, net 30 days.

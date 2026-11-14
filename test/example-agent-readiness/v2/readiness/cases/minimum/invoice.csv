@@ -1,0 +1,3 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-05-29,Parcel delivery May,120,parcel,3.20,384.00,USD
+2,2026-05-31,Minimum charge top-up,1,month,140.00,140.00,USD

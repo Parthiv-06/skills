@@ -1,0 +1,184 @@
+<title>{{TITLE}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Apple product-page rhythm on a white page only: 980px grid, #f5f5f7 tiles; the decision leads, the proof follows. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --tile: #f5f5f7; --tile2: #fbfbfd;
+  --fg: #1d1d1f; --fg2: #6e6e73; --fg3: #86868b; --line: #d2d2d7; --line2: #e8e8ed;
+  --accent: #0071e3; --link: #0066cc; --flame: #bf4800; --green: #1d7d3a; --red: #d70015;
+  --glass: rgba(255, 255, 255, .72);
+  --grad: linear-gradient(90deg, #0090f7 0%, #ba62fc 38%, #f2416b 72%, #f55600 100%);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+  --w: 980px; --w-wide: 1180px; --r-lg: 28px; --r-md: 18px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px)); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.47 var(--sans); letter-spacing: -.022em; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+a { color: var(--link); text-decoration: none; }
+code, .mono { font-family: var(--mono); font-size: .86em; letter-spacing: 0; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 3px; border-radius: 8px; }
+.band { padding-block: clamp(60px, 8.5vw, 112px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.inner { max-width: var(--w); margin: 0 auto; display: grid; gap: clamp(24px, 3.6vw, 40px); min-width: 0; }
+.inner.wide { max-width: var(--w-wide); }
+.eyebrow { font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; color: var(--flame); }
+.h2 { font-size: clamp(34px, 5.2vw, 56px); line-height: 1.06; font-weight: 700; letter-spacing: -.035em; }
+.h2 .quiet { color: var(--fg3); }
+.head { display: grid; gap: 14px; }
+.sub { font-size: clamp(19px, 2vw, 23px); line-height: 1.35; font-weight: 500; color: var(--fg2); max-width: 48ch; }
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.nav-in { max-width: var(--w); margin: 0 auto; height: 52px; display: flex; align-items: center; gap: 20px; }
+.nav-title { font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.nav-links { margin-left: auto; display: flex; gap: 18px; font-size: 12px; }
+.nav-links a { color: var(--fg); opacity: .8; }
+@media (max-width: 760px) { .nav-links { display: none; } }
+.hero { text-align: center; padding-block: clamp(56px, 9vw, 112px) clamp(44px, 6vw, 76px); }
+.hero .inner { justify-items: center; gap: 20px; }
+.hero h1 { font-size: clamp(42px, 7.6vw, 84px); line-height: 1.04; font-weight: 700; letter-spacing: -.045em; max-width: 16ch; }
+.hero .lede { font-size: clamp(20px, 2.4vw, 27px); line-height: 1.3; font-weight: 600; letter-spacing: -.025em; max-width: 36ch; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px clamp(26px, 5.5vw, 64px); margin-top: clamp(16px, 3vw, 30px); padding-top: clamp(22px, 3.5vw, 36px); border-top: 1px solid var(--line); width: 100%; }
+.stat { display: grid; gap: 2px; }
+.stat b { font-size: clamp(32px, 4.4vw, 50px); font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat span { font-size: 14px; color: var(--fg2); }
+.badge { display: inline-block; border-radius: 980px; padding: 2px 10px; font-size: 12px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.b-dark { background: var(--fg); color: #fff; } .b-soft { background: var(--tile); color: var(--fg2); } .b-good { background: #e9f6ec; color: var(--green); }
+.b-risk { background: #fdf0e8; color: var(--flame); } .b-bad { background: #fde8ea; color: var(--red); }
+.choice { border-radius: var(--r-lg); padding: clamp(28px, 4vw, 48px); display: grid; gap: 18px; border: 2px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--grad) border-box; }
+.choice h3 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; letter-spacing: -.03em; line-height: 1.12; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.pc ul { margin: 6px 0 0; padding-left: 18px; color: var(--fg2); display: grid; gap: 4px; font-size: 15.5px; }
+.lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.card { background: var(--tile); border-radius: var(--r-lg); padding: clamp(22px, 2.6vw, 30px); display: grid; gap: 10px; align-content: start; min-width: 0; }
+.card h3 { font-size: 21px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+.card .top { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.card p { font-size: 15.5px; }
+.card .m { color: var(--fg2); font-size: 14.5px; }
+.wrap { overflow-x: auto; border: 1px solid var(--line2); border-radius: var(--r-md); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line2); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--fg3); background: var(--tile2); font-weight: 600; }
+td.m { font-family: var(--mono); font-size: 13px; }
+details { background: var(--tile); border-radius: var(--r-md); padding: 16px 20px; }
+summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+summary::-webkit-details-marker { display: none; }
+pre { margin: 12px 0 0; background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 var(--mono); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line2); border-radius: 980px; padding: 3px 11px; font-size: 13px; background: var(--bg); }
+.steps { display: grid; gap: 0; border-left: 2px solid var(--line); margin-left: 8px; }
+.step { position: relative; padding: 0 0 26px 26px; }
+.step::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--fg); }
+.step .w { font-size: 13px; font-weight: 600; color: var(--flame); }
+.step h3 { font-size: 19px; font-weight: 600; letter-spacing: -.02em; }
+.step p { color: var(--fg2); font-size: 15px; }
+.list { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+.row .k { font-weight: 600; }
+.row .d { color: var(--fg2); }
+footer { padding: 40px 16px 64px; text-align: center; font-size: 13px; color: var(--fg3); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<nav class="nav"><div class="nav-in"><div class="nav-title" id="navTitle"></div>
+  <div class="nav-links"><a href="#choice">Decision</a><a href="#trace">Requirements</a><a href="#parts">Components</a><a href="#model">Model</a><a href="#proof">Proof</a><a href="#services">Services</a><a href="#eval">Tests</a><a href="#risks">Risks</a><a href="#plan">Plan</a></div></div></nav>
+<header class="band hero"><div class="inner">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="title"></h1>
+  <p class="lede" id="summary"></p>
+  <div class="stats" id="stats"></div>
+  <p style="font-size:14px;color:var(--fg3)">The architecture diagram lives in the matching .excalidraw file. This page explains it in words.</p>
+</div></header>
+<section class="band" id="choice"><div class="inner">
+  <div class="head"><div class="eyebrow">The decision</div><h2 class="h2">Recommended. <span class="quiet">And what it beat.</span></h2></div>
+  <div id="chosen"></div>
+  <div class="cards" id="others"></div>
+  <div class="list" id="decisions"></div>
+</div></section>
+<section class="band" id="trace"><div class="inner">
+  <div class="head"><div class="eyebrow">Nothing unaccounted for</div><h2 class="h2">Requirements. <span class="quiet">Each one built and tested.</span></h2></div>
+  <div class="wrap"><table id="reqs"></table></div>
+</div></section>
+<section class="band" id="parts"><div class="inner wide">
+  <div class="head"><div class="eyebrow">Stage by stage</div><h2 class="h2">Components. <span class="quiet">What each does, how it fails, what happens then.</span></h2></div>
+  <div class="cards" id="comps"></div>
+</div></section>
+<section class="band" id="model"><div class="inner">
+  <div class="head"><div class="eyebrow">Shaped by the use case, not one sample</div><h2 class="h2">The standard model.</h2>
+    <p class="sub">Every input maps into these entities; a new kind of input becomes rows, never a new table or column.</p></div>
+  <div id="entities" style="display:grid;gap:18px"></div>
+  <div class="wrap"><table id="rules"></table></div>
+</div></section>
+<section class="band" id="proof"><div class="inner">
+  <div class="head"><div class="eyebrow">Checked by a script</div><h2 class="h2">Generality proof. <span class="quiet">Differently shaped inputs, one model.</span></h2></div>
+  <div id="proofs" style="display:grid;gap:12px"></div>
+</div></section>
+<section class="band" id="services"><div class="inner wide">
+  <div class="head"><div class="eyebrow">Due diligence</div><h2 class="h2">External services.</h2></div>
+  <div class="wrap"><table id="svc"></table></div>
+</div></section>
+<section class="band" id="eval"><div class="inner">
+  <div class="head"><div class="eyebrow">The acceptance test</div><h2 class="h2">How it will be proven. <span class="quiet">Before it ships.</span></h2></div>
+  <div class="wrap"><table id="dims"></table></div>
+  <div class="list" id="evalList"></div>
+</div></section>
+<section class="band" id="risks"><div class="inner wide">
+  <div class="head"><div class="eyebrow">Failure modes</div><h2 class="h2">Risks.</h2></div>
+  <div class="wrap"><table id="riskT"></table></div>
+</div></section>
+<section class="band" id="plan"><div class="inner">
+  <div class="head"><div class="eyebrow">Order of work</div><h2 class="h2">Build plan.</h2></div>
+  <div class="steps" id="planList"></div>
+  <div class="list" id="openQ"></div>
+</div></section>
+<footer id="foot"></footer>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const comp = Object.fromEntries(D.components.map((c) => [c.id, c]));
+  $("navTitle").textContent = D.title; $("title").textContent = D.title; $("summary").textContent = D.summary;
+  $("eyebrow").textContent = D.use_case;
+  $("stats").innerHTML = [[D.requirements.length, "requirements traced"], [D.components.length, "components"], [D.proof.length, "inputs proven to fit"],
+    [(D.services || []).length, "services checked"], [D.risks.length, "risks planned for"]].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const pc = (o) => `<div class="two"><div class="pc"><span class="lbl">For</span><ul>${o.pros.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="pc"><span class="lbl">Against</span><ul>${o.cons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div>`;
+  const ch = D.options.find((o) => o.chosen);
+  $("chosen").innerHTML = `<div class="choice"><span class="badge b-dark" style="justify-self:start">Chosen</span><h3>${esc(ch.name)}</h3><p>${esc(ch.summary)}</p>${pc(ch)}</div>`;
+  $("others").innerHTML = D.options.filter((o) => !o.chosen).map((o) => `<div class="card"><div class="top"><h3>${esc(o.name)}</h3><span class="badge b-soft">not chosen</span></div><p>${esc(o.summary)}</p>${pc(o)}</div>`).join("");
+  $("decisions").innerHTML = (D.decisions || []).map((x) => `<div class="row"><div class="k">${esc(x.decision)}</div><div class="d">${esc(x.because)}${x.alternatives ? ` <span style="color:var(--fg3)">Instead of: ${esc(x.alternatives)}</span>` : ""}</div></div>`).join("");
+  $("reqs").innerHTML = `<thead><tr><th>Requirement</th><th>Built by</th><th>Proven by</th></tr></thead><tbody>${D.requirements.map((r) => `<tr><td><b>${esc(r.id)}</b> ${esc(r.text)}</td>
+    <td><div class="chips">${r.components.map((c) => `<span class="chip">${esc(comp[c]?.name || c)}</span>`).join("")}</div></td><td class="m">${r.tests.map(esc).join("<br>")}</td></tr>`).join("")}</tbody>`;
+  const kindBadge = { model: "b-risk", service: "b-soft", person: "b-good", code: "b-dark", store: "b-soft", input: "b-soft", output: "b-soft" };
+  $("comps").innerHTML = D.components.map((c) => `<div class="card"><div class="top"><span class="badge b-soft">${esc(D.stages[c.stage])}</span><span class="badge ${kindBadge[c.kind]}">${esc(c.kind)}</span></div>
+    <h3>${esc(c.name)}</h3><p>${esc(c.does)}</p>${c.why ? `<p class="m"><b>Why:</b> ${esc(c.why)}</p>` : ""}${c.fails_how ? `<p class="m"><b>Fails when:</b> ${esc(c.fails_how)}</p>` : ""}${c.fallback ? `<p class="m"><b>Then:</b> ${esc(c.fallback)}</p>` : ""}</div>`).join("");
+  $("entities").innerHTML = D.model.entities.map((e) => `<details open><summary><code>${esc(e.name)}</code><span style="color:var(--fg2);font-weight:400">${esc(e.purpose || "")}</span></summary>
+    <div class="wrap" style="margin-top:12px;background:#fff"><table><thead><tr><th>Field</th><th>Type</th><th>Note</th></tr></thead><tbody>${e.fields.map((f) => `<tr><td class="m">${esc(f.name)}${f.required ? " *" : ""}</td><td class="m">${esc(f.type)}${f.values ? ": " + esc(f.values.join(" | ")) : ""}</td><td>${esc(f.note || "")}</td></tr>`).join("")}</tbody></table></div></details>`).join("");
+  $("rules").innerHTML = `<thead><tr><th>Rule type</th><th>Parameters</th><th>Example</th></tr></thead><tbody>${D.model.rule_types.map((r) => `<tr><td class="m">${esc(r.name)}</td><td class="m">${esc(r.params)}</td><td>${esc(r.example || "")}</td></tr>`).join("")}</tbody>`;
+  $("proofs").innerHTML = D.proof.map((p) => `<details><summary>${esc(p.name)} ${Object.entries(p.dims).map(([k, v]) => `<span class="badge b-soft">${esc(k)}: ${esc(v)}</span>`).join("")}<span class="badge b-good">fits</span></summary>
+    ${p.source ? `<p style="margin-top:10px;color:var(--fg2)">${esc(p.source)}</p>` : ""}<pre>${esc(JSON.stringify(p.instance, null, 1))}</pre></details>`).join("");
+  const verdict = { fit: "b-good", risk: "b-risk", replace: "b-bad" };
+  $("svc").innerHTML = `<thead><tr><th>Service</th><th>Used for</th><th>Limits</th><th>Pricing</th><th>Data residency</th><th>When it fails</th></tr></thead><tbody>${(D.services || []).map((s) => `<tr>
+    <td><b>${esc(s.name)}</b><br><span class="badge ${verdict[s.verdict] || "b-soft"}">${esc(s.verdict || "")}</span><br><a href="${esc(s.docs)}" target="_blank" rel="noopener">docs</a> <span style="color:var(--fg3);font-size:12px">checked ${esc(s.checked_on)}</span></td>
+    <td>${esc(s.used_for)}</td><td>${esc(s.limits)}</td><td>${esc(s.pricing)}</td><td>${esc(s.data_residency)}</td><td>${esc(s.failure_mode)}</td></tr>`).join("")}</tbody>`;
+  $("dims").innerHTML = `<thead><tr><th>Varies by</th><th>Values the agent must handle</th></tr></thead><tbody>${D.variation.dimensions.map((d) => `<tr><td><b>${esc(d.name)}</b></td><td><div class="chips">${d.values.map((v) => `<span class="chip">${esc(v)}</span>`).join("")}</div></td></tr>`).join("")}</tbody>`;
+  const ev = D.eval;
+  $("evalList").innerHTML = [["Acceptance", Object.entries(ev.acceptance).map(([k, v]) => `${k}: ${v}`).join(" · ")],
+    ["Must not change the answer", ev.metamorphic.join(" · ")], ["Must hand to a person", ev.abstain.join(" · ")], ["Hostile inputs", ev.adversarial.join(" · ")],
+    ["Held out while building", ev.held_out], ["Shadow run before go-live", ev.shadow]]
+    .map(([k, v]) => `<div class="row"><div class="k">${esc(k)}</div><div class="d">${esc(v)}</div></div>`).join("");
+  $("riskT").innerHTML = `<thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th><th>Detected by</th></tr></thead><tbody>${D.risks.map((r) => `<tr><td>${esc(r.risk)}</td><td>${esc(r.likelihood)}</td><td>${esc(r.impact)}</td><td>${esc(r.mitigation)}</td><td>${esc(r.detected_by)}</td></tr>`).join("")}</tbody>`;
+  $("planList").innerHTML = D.build_plan.map((s) => `<div class="step"><div class="w">${esc(s.when || "")}</div><h3>${esc(s.work)}</h3><p>Done when: ${esc(s.done_when)}</p></div>`).join("");
+  $("openQ").innerHTML = (D.open_questions || []).map((q) => `<div class="row"><div class="k">Open question</div><div class="d">${esc(q)}</div></div>`).join("");
+  $("foot").textContent = `${D.title} · ${D.use_case}`;
+})();
+</script>

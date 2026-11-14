@@ -1,0 +1,186 @@
+{
+ "title": "Contract price checker v2: how it works, where it fails (NOT READY)",
+ "stages": [
+  "Input",
+  "Read",
+  "Rules",
+  "Match",
+  "Price",
+  "Report"
+ ],
+ "nodes": [
+  {
+   "id": "contract",
+   "label": "Contract + amendments",
+   "sub": "text files, joined into one",
+   "kind": "input",
+   "stage": 0
+  },
+  {
+   "id": "invoice",
+   "label": "Invoice CSV",
+   "sub": "any supplier's layout",
+   "kind": "input",
+   "stage": 0
+  },
+  {
+   "id": "parse",
+   "label": "Regex clause parser",
+   "sub": "parse() agent.py:44-109",
+   "kind": "code",
+   "stage": 1,
+   "status": "fail",
+   "notes": [
+    "G4 only 'Item: USD n per x'",
+    "G4 USD/EUR/GBP only, no \u20ac",
+    "G4 no all-units volume band",
+    "G7 '12 %' / 2 spaces break",
+    "G5 '2.40 USD' silently lost"
+   ]
+  },
+  {
+   "id": "reader",
+   "label": "CSV reader",
+   "sub": "DictReader agent.py:215-216",
+   "kind": "code",
+   "stage": 1,
+   "status": "fail",
+   "notes": [
+    "G4 crash: headers, ;, 1,000",
+    "G4 dd/mm/yyyy read as text"
+   ]
+  },
+  {
+   "id": "validity",
+   "label": "Validity windows",
+   "sub": "agent.py:55-59, 100-106",
+   "kind": "code",
+   "stage": 2,
+   "status": "fail",
+   "notes": [
+    "G5 amend date: ISO inline",
+    "G5 same date: last one wins"
+   ]
+  },
+  {
+   "id": "store",
+   "label": "SQLite terms.db",
+   "sub": "contracts, price_rules, review_items",
+   "kind": "store",
+   "stage": 2,
+   "status": "warn",
+   "notes": [
+    "G10 written, never read",
+    "G10 currency always NULL"
+   ]
+  },
+  {
+   "id": "matcher",
+   "label": "Line-to-rule matcher",
+   "sub": "shared-word score agent.py:124-132",
+   "kind": "code",
+   "stage": 3,
+   "status": "fail",
+   "notes": [
+    "G5 uncontracted line priced",
+    "G4 synonyms go unmatched"
+   ]
+  },
+  {
+   "id": "pricing",
+   "label": "Pricing engine",
+   "sub": "check() agent.py:144-193",
+   "kind": "code",
+   "stage": 4,
+   "status": "fail",
+   "notes": [
+    "G5 invoice currency ignored",
+    "G5 invoice unit ignored",
+    "G5 surcharge base = month",
+    "G4 minimum top-up unchecked"
+   ]
+  },
+  {
+   "id": "compare",
+   "label": "Overcharge compare",
+   "sub": "agent.py:194-199",
+   "kind": "code",
+   "stage": 4,
+   "status": "ok"
+  },
+  {
+   "id": "report",
+   "label": "JSON report",
+   "sub": "flags, needs_review, unmatched",
+   "kind": "output",
+   "stage": 5,
+   "status": "warn",
+   "notes": [
+    "G10 no per-line rule log"
+   ]
+  },
+  {
+   "id": "person",
+   "label": "AP reviewer",
+   "sub": "only when needs_review",
+   "kind": "person",
+   "stage": 5
+  }
+ ],
+ "edges": [
+  {
+   "from": "contract",
+   "to": "parse"
+  },
+  {
+   "from": "invoice",
+   "to": "reader"
+  },
+  {
+   "from": "parse",
+   "to": "validity",
+   "label": "rules"
+  },
+  {
+   "from": "validity",
+   "to": "store"
+  },
+  {
+   "from": "validity",
+   "to": "matcher",
+   "label": "rules"
+  },
+  {
+   "from": "reader",
+   "to": "matcher",
+   "label": "rows"
+  },
+  {
+   "from": "matcher",
+   "to": "pricing",
+   "label": "line + rule"
+  },
+  {
+   "from": "pricing",
+   "to": "compare",
+   "label": "expected"
+  },
+  {
+   "from": "compare",
+   "to": "report",
+   "label": "flags"
+  },
+  {
+   "from": "parse",
+   "to": "report",
+   "label": "review items",
+   "style": "dashed"
+  },
+  {
+   "from": "report",
+   "to": "person",
+   "label": "needs_review",
+   "style": "dashed"
+  }
+ ]
+}

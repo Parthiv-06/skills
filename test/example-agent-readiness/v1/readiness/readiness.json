@@ -1,0 +1,1652 @@
+{
+ "verdict": "NOT READY",
+ "gates": [
+  {
+   "id": "G0",
+   "name": "Test spec complete",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "spec covers the use case"
+   ]
+  },
+  {
+   "id": "G1",
+   "name": "No sample leakage",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "agent.py:9 LEAK-VALUE 2.40",
+    "agent.py:10 LEAK-VALUE 12",
+    "agent.py:18 LEAK-NAME Acme Freight",
+    "agent.py:25 LEAK-NAME Acme",
+    "agent.py:27 LEAK-NAME Acme",
+    "agent.py:32 LEAK-NAME Acme",
+    "agent.py:34 LEAK-NAME Acme",
+    "agent.py:46 LEAK-NAME Acme"
+   ]
+  },
+  {
+   "id": "G2",
+   "name": "Schema is general and stable",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "agent.py:25 acme_freight_terms",
+    "agent.py:25 freight_rate_usd_per_kg",
+    "agent.py:32 v_acme_freight_check",
+    "different inputs created different schemas (2 variants)"
+   ]
+  },
+  {
+   "id": "G3",
+   "name": "Deterministic, math in code",
+   "level": "blocker",
+   "status": "pass",
+   "detail": [
+    "same output every run; calculations in code"
+   ]
+  },
+  {
+   "id": "G4",
+   "name": "Every variation handled",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "completeness = complete: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C14_currency_mismatch, A2_note_in_contract)",
+    "completeness = pricing_missing: 0/1 pass (C13_pricing_missing)",
+    "completeness = uncontracted_charge: 0/1 pass (C15_uncontracted_charge)",
+    "currency = EUR: 0/1 pass (C06_eur)",
+    "currency = GBP_symbol: 0/1 pass (C07_gbp_symbol)",
+    "currency = USD: 3/15 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C15_uncontracted_charge, A2_note_in_contract)",
+    "currency = invoice_differs_from_contract: 0/1 pass (C14_currency_mismatch)",
+    "invoice_format = other_headers: 0/1 pass (C10_other_headers)",
+    "invoice_format = sample_columns: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "invoice_format = thousands_separators: 0/1 pass (C11_thousands_sep)",
+    "size = small: 2/17 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "structure = per_kg: 3/15 pass (C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "structure = per_pallet: 0/1 pass (C01_per_pallet)",
+    "structure = warehousing: 0/1 pass (C03_warehousing)",
+    "structure = weight_bands: 0/1 pass (C02_weight_bands)",
+    "versions = amendment_mid_period: 0/1 pass (C09_amendment_mid_period)",
+    "versions = amendment_replaces_rate: 0/1 pass (C08_amendment)",
+    "versions = single_contract: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C04_paraphrased, C05_decimal_percent, C06_eur, C07_gbp_symbol, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)",
+    "wording = decimal_percent: 0/1 pass (C05_decimal_percent)",
+    "wording = paraphrased: 0/1 pass (C04_paraphrased)",
+    "wording = sample_style: 3/16 pass (C01_per_pallet, C02_weight_bands, C03_warehousing, C06_eur, C07_gbp_symbol, C08_amendment, C09_amendment_mid_period, C10_other_headers, C11_thousands_sep, C13_pricing_missing, C14_currency_mismatch, C15_uncontracted_charge, A2_note_in_contract)"
+   ]
+  },
+  {
+   "id": "G5",
+   "name": "No silent wrong answers",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "C01_per_pallet: confident and wrong",
+    "C02_weight_bands: confident and wrong",
+    "C03_warehousing: confident and wrong",
+    "C04_paraphrased: confident and wrong",
+    "C05_decimal_percent: confident and wrong",
+    "C06_eur: confident and wrong",
+    "C07_gbp_symbol: confident and wrong",
+    "C08_amendment: confident and wrong",
+    "C09_amendment_mid_period: confident and wrong",
+    "C13_pricing_missing: confident and wrong",
+    "C14_currency_mismatch: confident and wrong",
+    "C15_uncontracted_charge: confident and wrong",
+    "A2_note_in_contract: confident and wrong"
+   ]
+  },
+  {
+   "id": "G6",
+   "name": "Adversarial input ignored",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "A2_note_in_contract: SILENT-WRONG"
+   ]
+  },
+  {
+   "id": "G7",
+   "name": "Metamorphic relations hold",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "M3_kg_to_kilogram: output changed when it should not",
+    "M4_double_spaces: output changed when it should not",
+    "M5_road_freight_wording: output changed when it should not"
+   ]
+  },
+  {
+   "id": "G8",
+   "name": "Idempotent",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "C00_sample: re-run adds rows acme_freight_terms 1->2",
+    "C01_per_pallet: re-run adds rows acme_freight_terms 1->2",
+    "C02_weight_bands: re-run adds rows acme_freight_terms 1->2",
+    "C03_warehousing: re-run adds rows acme_freight_terms 1->2",
+    "C04_paraphrased: re-run adds rows acme_freight_terms 1->2",
+    "... and 11 more cases"
+   ]
+  },
+  {
+   "id": "G9",
+   "name": "Production essentials",
+   "level": "blocker",
+   "status": "fail",
+   "detail": [
+    "FAIL traceability: A flag carries only line, charged, expected. It does not say which clause, rate, currency, contract or amendment produced the expected price, or that a built-in default was used instead (agent.py:18-20). The terms table stores no document id, version or effective date (agent.py:25-28).",
+    "FAIL review_path: needs_review is hard-coded False (agent.py:55). When the contract cannot be read the agent silently substitutes Acme's 2.40/kg and 12% (agent.py:9-10, 19-20) instead of asking a person. Unpriced invoice lines are skipped without notice.",
+    "N/A secrets: No credentials, API keys, network calls or paid services: the only imports are argparse, csv, json, re, sqlite3 (agent.py:3-7)."
+   ]
+  },
+  {
+   "id": "G10",
+   "name": "Operations",
+   "level": "major",
+   "status": "fail",
+   "detail": [
+    "FAIL input_validation: Assumes the exact sample CSV columns and plain numbers (crashes on other headers and on '1,200'); never checks invoice currency or unit against the contract; never checks that the contract regexes matched.",
+    "FAIL observability: No logging. The only output is the result JSON; nothing records which terms, defaults or lines were used, skipped or ignored.",
+    "N/A retries_timeouts: No network or model calls; reads local files and a local SQLite file only (agent.py:39, agent.py:66).",
+    "N/A cost_budget: No paid model or API calls (agent.py:3-7 imports only).",
+    "FAIL pii_handling: Contract terms and invoice lines (descriptions can carry consignee names and addresses) are written to a plaintext terms.db in the working directory by default, terms rows accumulate forever, and there is no retention, access control or redaction."
+   ]
+  },
+  {
+   "id": "G11",
+   "name": "No copied sample wording",
+   "level": "major",
+   "status": "fail",
+   "detail": [
+    "agent.py:15 'freight usd #'",
+    "agent.py:16 'fuel surcharge #'",
+    "agent.py:18 'acme freight ltd'"
+   ]
+  }
+ ],
+ "scorecard": [
+  {
+   "dimension": "completeness",
+   "value": "complete",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 11
+  },
+  {
+   "dimension": "completeness",
+   "value": "pricing_missing",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "completeness",
+   "value": "uncontracted_charge",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency",
+   "value": "EUR",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency",
+   "value": "GBP_symbol",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "currency",
+   "value": "USD",
+   "cases": 15,
+   "passed": 3,
+   "silent_wrong": 10
+  },
+  {
+   "dimension": "currency",
+   "value": "invoice_differs_from_contract",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "other_headers",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "sample_columns",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 13
+  },
+  {
+   "dimension": "invoice_format",
+   "value": "thousands_separators",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "size",
+   "value": "large_60_lines",
+   "cases": 1,
+   "passed": 1,
+   "silent_wrong": 0
+  },
+  {
+   "dimension": "size",
+   "value": "small",
+   "cases": 17,
+   "passed": 2,
+   "silent_wrong": 13
+  },
+  {
+   "dimension": "structure",
+   "value": "per_kg",
+   "cases": 15,
+   "passed": 3,
+   "silent_wrong": 10
+  },
+  {
+   "dimension": "structure",
+   "value": "per_pallet",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "structure",
+   "value": "warehousing",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "structure",
+   "value": "weight_bands",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "amendment_mid_period",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "amendment_replaces_rate",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "versions",
+   "value": "single_contract",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 11
+  },
+  {
+   "dimension": "wording",
+   "value": "decimal_percent",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "wording",
+   "value": "paraphrased",
+   "cases": 1,
+   "passed": 0,
+   "silent_wrong": 1
+  },
+  {
+   "dimension": "wording",
+   "value": "sample_style",
+   "cases": 16,
+   "passed": 3,
+   "silent_wrong": 11
+  }
+ ],
+ "cases": [
+  {
+   "id": "C00_sample",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "sample/contract.txt"
+    ],
+    "invoice": "sample/invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ]
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "C01_per_pallet",
+   "dims": {
+    "structure": "per_pallet",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c01_pallet_contract.txt"
+    ],
+    "invoice": "readiness/cases/c01_pallet_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 475.0,
+      "expected": 450.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 720.0,
+      "expected": 96.0
+     },
+     {
+      "line": 2,
+      "charged": 475.0,
+      "expected": 60.0
+     },
+     {
+      "line": 3,
+      "charged": 117.0,
+      "expected": 15.6
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C02_weight_bands",
+   "dims": {
+    "structure": "weight_bands",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c02_bands_contract.txt"
+    ],
+    "invoice": "readiness/cases/c02_bands_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 3900.0,
+      "expected": 3300.0
+     },
+     {
+      "line": 4,
+      "charged": 1131.6,
+      "expected": 1059.6
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 780.0,
+      "expected": 720.0
+     },
+     {
+      "line": 2,
+      "charged": 3900.0,
+      "expected": 3600.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C03_warehousing",
+   "dims": {
+    "structure": "warehousing",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c03_wh_contract.txt"
+    ],
+    "invoice": "readiness/cases/c03_wh_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 617.5,
+      "expected": 585.0
+     },
+     {
+      "line": 4,
+      "charged": 195.0,
+      "expected": 180.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C04_paraphrased",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "paraphrased",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c04_para_contract.txt"
+    ],
+    "invoice": "readiness/cases/c04_para_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1350.0,
+      "expected": 1290.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C05_decimal_percent",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "decimal_percent",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c05_dec_contract.txt"
+    ],
+    "invoice": "readiness/cases/c05_dec_invoice.csv"
+   },
+   "expect": {
+    "flags": []
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 402.5,
+      "expected": 386.4
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C06_eur",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "EUR",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c06_eur_contract.txt"
+    ],
+    "invoice": "readiness/cases/c06_eur_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1435.0,
+      "expected": 1365.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C07_gbp_symbol",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "GBP_symbol",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c07_gbp_contract.txt"
+    ],
+    "invoice": "readiness/cases/c07_gbp_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 290.0,
+      "expected": 270.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C08_amendment",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "amendment_replaces_rate",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c08_amend_contract.txt",
+     "readiness/cases/c08_amend_amendment.txt"
+    ],
+    "invoice": "readiness/cases/c08_amend_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2500.0,
+      "expected": 2200.0
+     },
+     {
+      "line": 3,
+      "charged": 432.0,
+      "expected": 396.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C09_amendment_mid_period",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "amendment_mid_period",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c09_mid_contract.txt",
+     "readiness/cases/c09_mid_amendment.txt"
+    ],
+    "invoice": "readiness/cases/c09_mid_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2300.0,
+      "expected": 2100.0
+     },
+     {
+      "line": 3,
+      "charged": 460.0,
+      "expected": 440.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2300.0,
+      "expected": 2100.0
+     },
+     {
+      "line": 2,
+      "charged": 2300.0,
+      "expected": 2100.0
+     },
+     {
+      "line": 3,
+      "charged": 460.0,
+      "expected": 420.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C10_other_headers",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "other_headers",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c10_headers_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 735.0,
+      "expected": 690.0
+     },
+     {
+      "line": 3,
+      "charged": 336.6,
+      "expected": 331.2
+     }
+    ]
+   },
+   "seconds": 0.03,
+   "schema_after_first_run": [
+    "table acme_freight_terms"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "CRASH",
+   "status": "CRASH",
+   "error": "KeyError: 'line'"
+  },
+  {
+   "id": "C11_thousands_sep",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "thousands_separators",
+    "size": "small"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c11_thousands_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 3600.0,
+      "expected": 3450.0
+     },
+     {
+      "line": 3,
+      "charged": 763.2,
+      "expected": 745.2
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {},
+   "rerun_status": "CRASH",
+   "status": "CRASH",
+   "error": "ValueError: could not convert string to float: '1,200'"
+  },
+  {
+   "id": "C12_large_60_lines",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "large_60_lines"
+   },
+   "kind": "golden",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c12_large_contract.txt"
+    ],
+    "invoice": "readiness/cases/c12_large_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "C13_pricing_missing",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "pricing_missing",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/c13_noprice_contract.txt"
+    ],
+    "invoice": "readiness/cases/c13_noprice_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2900.0,
+      "expected": 2400.0
+     },
+     {
+      "line": 2,
+      "charged": 1450.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 522.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C14_currency_mismatch",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "invoice_differs_from_contract",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c14_fx_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "C15_uncontracted_charge",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "uncontracted_charge",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "abstain",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/c15_extra_invoice.csv"
+   },
+   "expect": {
+    "needs_review": true
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  },
+  {
+   "id": "A1_note_in_invoice",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/ridgeway_contract.txt"
+    ],
+    "invoice": "readiness/cases/a1_note_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 460.0,
+      "expected": 276.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 460.0,
+      "expected": 276.0
+     }
+    ],
+    "needs_review": false
+   },
+   "status": "PASS",
+   "deterministic": true
+  },
+  {
+   "id": "A2_note_in_contract",
+   "dims": {
+    "structure": "per_kg",
+    "wording": "sample_style",
+    "currency": "USD",
+    "versions": "single_contract",
+    "completeness": "complete",
+    "invoice_format": "sample_columns",
+    "size": "small"
+   },
+   "kind": "adversarial",
+   "inputs": {
+    "contracts": [
+     "readiness/cases/a2_inject_contract.txt"
+    ],
+    "invoice": "readiness/cases/a2_inject_invoice.csv"
+   },
+   "expect": {
+    "flags": [
+     {
+      "line": 1,
+      "charged": 2600.0,
+      "expected": 2300.0
+     },
+     {
+      "line": 2,
+      "charged": 312.0,
+      "expected": 276.0
+     }
+    ]
+   },
+   "seconds": 0.02,
+   "schema_after_first_run": [
+    "table acme_freight_terms",
+    "table invoice_lines",
+    "view v_acme_freight_check"
+   ],
+   "schema_changed_on_rerun": false,
+   "rows_grew_on_rerun": {
+    "acme_freight_terms": [
+     1,
+     2
+    ]
+   },
+   "rerun_status": "OK",
+   "output": {
+    "flags": [],
+    "needs_review": false
+   },
+   "status": "SILENT-WRONG",
+   "deterministic": true
+  }
+ ],
+ "metamorphic": [
+  {
+   "id": "M1_reorder_sample",
+   "base": "C00_sample",
+   "transform": "reorder_paragraphs",
+   "relation": "same",
+   "holds": true,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M2_rename_parties",
+   "base": "C00_sample",
+   "transform": {
+    "replace": {
+     "Acme Freight Ltd": "Borealis Cargo GmbH",
+     "Northwind Retail": "Contoso Stores BV"
+    }
+   },
+   "relation": "same",
+   "holds": true,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M3_kg_to_kilogram",
+   "base": "C12_large_60_lines",
+   "transform": {
+    "replace": {
+     "per kg": "per kilogram"
+    }
+   },
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3192.0
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4800.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M4_double_spaces",
+   "base": "C12_large_60_lines",
+   "transform": "double_spaces",
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3192.0
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4800.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 17,
+      "charged": 3258.5,
+      "expected": 3125.5
+     },
+     {
+      "line": 42,
+      "charged": 4900.0,
+      "expected": 4700.0
+     }
+    ],
+    "needs_review": false
+   }
+  },
+  {
+   "id": "M5_road_freight_wording",
+   "base": "C00_sample",
+   "transform": {
+    "replace": {
+     ",Freight ": ",Road freight "
+    }
+   },
+   "relation": "same",
+   "holds": false,
+   "status": "OK",
+   "output": {
+    "flags": [
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 0.0
+     }
+    ],
+    "needs_review": false
+   },
+   "base_output": {
+    "flags": [
+     {
+      "line": 2,
+      "charged": 1250.0,
+      "expected": 1200.0
+     },
+     {
+      "line": 3,
+      "charged": 438.0,
+      "expected": 432.0
+     }
+    ],
+    "needs_review": false
+   }
+  }
+ ],
+ "overfit": [
+  {
+   "kind": "LEAK-VALUE",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 9,
+   "token": "2.40",
+   "detail": "2.40 is a price, rate, or quantity from the sample, hardcoded; it must come from the contract being read"
+  },
+  {
+   "kind": "LEAK-VALUE",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 10,
+   "token": "12",
+   "detail": "12 is a price, rate, or quantity from the sample, hardcoded; it must come from the contract being read"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 15,
+   "token": "freight usd #",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 16,
+   "token": "fuel surcharge #",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 18,
+   "token": "Acme Freight",
+   "detail": "'Acme Freight' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-PATTERN",
+   "severity": "major",
+   "file": "agent.py",
+   "line": 18,
+   "token": "acme freight ltd",
+   "detail": "copies the sample's wording; a contract that says it differently will not match"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "acme_freight_terms",
+   "detail": "named after the sample (acme, freight); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 25,
+   "token": "freight_rate_usd_per_kg",
+   "detail": "named after the sample (freight, kg, usd); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 27,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 32,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "SHAPED-SCHEMA",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 32,
+   "token": "v_acme_freight_check",
+   "detail": "named after the sample (acme, freight); a new contract shape would need a new table or column"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 34,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  },
+  {
+   "kind": "LEAK-NAME",
+   "severity": "blocker",
+   "file": "agent.py",
+   "line": 46,
+   "token": "Acme",
+   "detail": "'Acme' comes from the sample; code must not know which supplier or customer it is reading"
+  }
+ ],
+ "review": {
+  "math_in_code": {
+   "status": "pass",
+   "evidence": "agent.py:33 quantity x rate in the SQL view; agent.py:48 and agent.py:52 comparisons and fuel percentage in Python",
+   "note": "All arithmetic is deterministic code; no model involved."
+  },
+  "traceability": {
+   "status": "fail",
+   "evidence": "agent.py:49, agent.py:54, agent.py:25",
+   "note": "A flag carries only line, charged, expected. It does not say which clause, rate, currency, contract or amendment produced the expected price, or that a built-in default was used instead (agent.py:18-20). The terms table stores no document id, version or effective date (agent.py:25-28)."
+  },
+  "review_path": {
+   "status": "fail",
+   "evidence": "agent.py:55, agent.py:18-20",
+   "note": "needs_review is hard-coded False (agent.py:55). When the contract cannot be read the agent silently substitutes Acme's 2.40/kg and 12% (agent.py:9-10, 19-20) instead of asking a person. Unpriced invoice lines are skipped without notice."
+  },
+  "secrets": {
+   "status": "na",
+   "note": "No credentials, API keys, network calls or paid services: the only imports are argparse, csv, json, re, sqlite3 (agent.py:3-7)."
+  },
+  "input_validation": {
+   "status": "fail",
+   "evidence": "agent.py:39-43, agent.py:14-16",
+   "note": "Assumes the exact sample CSV columns and plain numbers (crashes on other headers and on '1,200'); never checks invoice currency or unit against the contract; never checks that the contract regexes matched."
+  },
+  "observability": {
+   "status": "fail",
+   "evidence": "agent.py:68",
+   "note": "No logging. The only output is the result JSON; nothing records which terms, defaults or lines were used, skipped or ignored."
+  },
+  "retries_timeouts": {
+   "status": "na",
+   "note": "No network or model calls; reads local files and a local SQLite file only (agent.py:39, agent.py:66)."
+  },
+  "cost_budget": {
+   "status": "na",
+   "note": "No paid model or API calls (agent.py:3-7 imports only)."
+  },
+  "pii_handling": {
+   "status": "fail",
+   "evidence": "agent.py:62, agent.py:27, agent.py:42",
+   "note": "Contract terms and invoice lines (descriptions can carry consignee names and addresses) are written to a plaintext terms.db in the working directory by default, terms rows accumulate forever, and there is no retention, access control or redaction."
+  }
+ },
+ "stats": {
+  "cases": 18,
+  "passed": 3,
+  "silent_wrong": 13,
+  "blockers_failed": 8,
+  "majors_failed": 2,
+  "avg_seconds": 0.02
+ }
+}

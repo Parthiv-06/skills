@@ -1,0 +1,14 @@
+TRANSPORT SERVICES AGREEMENT
+Between Harbor Line Logistics ("Carrier") and Greenfield Market ("Customer")
+Effective date: 2026-01-01
+
+1. Scope. Carrier moves Customer pallets between distribution centres.
+
+2. Pricing
+Schedule 1 - Rate card (all prices in USD, excluding VAT)
+
+Service          | Charge basis           | Rate
+Freight          | per kg                 | 2.40
+Fuel surcharge   | percent of freight     | 12%
+
+3. Invoicing. Monthly in arrears, payment 45 days from invoice.

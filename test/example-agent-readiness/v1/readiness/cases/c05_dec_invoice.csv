@@ -1,0 +1,4 @@
+line,date,description,quantity,unit,unit_price,amount,currency
+1,2026-03-06,Freight Derby-Leicester,1000,kg,2.30,2300.00,USD
+2,2026-03-13,Freight Leicester-Coventry,400,kg,2.30,920.00,USD
+3,2026-03-31,Fuel surcharge,1,month,402.50,402.50,USD
