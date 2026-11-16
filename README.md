@@ -8,6 +8,7 @@ Agent skills for [Claude Code](https://claude.com/claude-code).
 |---|---|
 | [designing-software-architecture](src/general/designing-software-architecture/SKILL.md) | Designing a system or major feature, comparing approaches (monolith vs services, SQL vs NoSQL, sync vs async), reviewing a design, or writing an ADR. Draws diagrams as plain white, hand-drawn [Excalidraw](https://excalidraw.com) files. |
 | [demoing-features](src/general/demoing-features/SKILL.md) | Explaining why a feature or button exists and what people use it for, or preparing to demo a feature or product. Produces a styled web page with every use case, several ways to explain it, a demo script, and a hand-drawn sketch of the user's journey. |
+| [building-pitch-decks](src/general/building-pitch-decks/SKILL.md) | A PPT or Keynote deck for a customer presentation about an application or agentic bundle. Asks two questions first (light or dark template, .pptx or .key), then builds a 14-slide deck: the industry problem and what it costs (sourced), today's fixes, how it works, real proof, ROI with its assumptions, and the ask. Native, editable PowerPoint, checked slide by slide in Keynote. |
 | [compressing-agent-prompts](src/agents/compressing-agent-prompts/SKILL.md) | Reviewing an agent's system prompt (subagent, SKILL.md, CLAUDE.md, tool description): scores how much of it is needed, flags duplicates, filler, conflicts, and vague rules, and compresses it without changing what the agent does, checked by a static gate and a behavioral test. |
 | [auditing-agent-token-usage](src/agents/auditing-agent-token-usage/SKILL.md) | Finding out why an LLM agent uses far more tokens than its task needs. Predicts the cost from the code, measures real usage through a logging proxy, explains every gap as an issue with file:line evidence and a fix, and shows it all on an Apple-style report page. |
 | [checking-agent-readiness](src/agents/checking-agent-readiness/SKILL.md) | A go or no-go on an AI agent, pipeline, or automation before production, when it works on the example it was built from but may fail on other inputs of the same use case. Scans for overfitting, runs a test set built for the use case, and computes the verdict from fixed gates. Produces a styled page and an Excalidraw diagram with each failure marked where it occurs. |
@@ -28,6 +29,7 @@ git clone https://github.com/Parthiv-06/skills.git
 mkdir -p ~/.claude/skills
 ln -s "$(pwd)/skills/src/general/designing-software-architecture" ~/.claude/skills/
 ln -s "$(pwd)/skills/src/general/demoing-features" ~/.claude/skills/
+ln -s "$(pwd)/skills/src/general/building-pitch-decks" ~/.claude/skills/
 ln -s "$(pwd)/skills/src/agents/compressing-agent-prompts" ~/.claude/skills/
 ln -s "$(pwd)/skills/src/agents/auditing-agent-token-usage" ~/.claude/skills/
 ln -s "$(pwd)/skills/src/agents/checking-agent-readiness" ~/.claude/skills/
@@ -44,6 +46,7 @@ Claude Code picks up the skills in new sessions and uses them automatically. Try
 
 - "Design the architecture for a URL shortener"
 - "Why is there an attachment button in Claude?" or "I want to demo our sharing feature to the sales team"
+- "Make a PPT for a customer presentation on our token audit bundle"
 - "How good is the prompt in `.claude/agents/reviewer.md`? Compress it without changing what it does"
 - "Our support agent costs way too much per ticket. Find out where the tokens go"
 - "Is this invoice-checking agent ready for production, or does it only work on the contract we built it from?"
@@ -97,6 +100,22 @@ python3 src/general/demoing-features/scripts/build_demo.py demo.json demo.html
 ```
 
 The script checks every required field and lists anything missing. The sketch uses the same nodes-and-edges format as the architecture diagrams.
+
+### building-pitch-decks
+
+It asks two questions first: the template (light, or the dark "Mono" one) and the file type (.pptx or .key). Then it writes one `deck.json` and builds the deck. Both templates read the same file, so switching looks is one flag:
+
+```bash
+python3 src/general/building-pitch-decks/scripts/build_deck.py deck.json decks/product.pptx --template light   # or dark
+python3 src/general/building-pitch-decks/scripts/export_keynote.py decks/product.pptx --key decks/product.key --pdf decks/product.pdf --png slides/
+```
+
+The 14 slides always run in the same order: cover, the problem, what it costs and today's fixes, where we come in, how it works, what's inside, one real case before and after, proof, ROI, comparison, trust and safety, fitting the stack, rollout, and the ask. The build refuses to run on a missing field, a wrong item count, or a problem, cost, or ROI slide with no sources, and warns when text won't fit. Speaker notes carry what to say and every source.
+
+- **Light:** white Apple-style slides with numbered sections, a footer, and gradient headline numbers.
+- **Dark:** black cover and closing slides with generated silk line art, monochrome cards with soft shadows, a bar chart, and an arch image.
+
+Keynote (macOS) makes the .key and PDF, and exports every slide as a PNG so the agent can look at each one before handing it over. Needs `python-pptx` and `pillow`.
 
 ### compressing-agent-prompts
 
@@ -259,6 +278,7 @@ python3 src/engineering/explaining-how-it-works/scripts/diagrams.py spec.json ou
 
 - [test/example-url-shortener](test/example-url-shortener/) shows the architecture and demo skills on a URL shortener: the [design write-up](test/example-url-shortener/README.md), the [diagram](test/example-url-shortener/architecture.excalidraw) and its [spec](test/example-url-shortener/spec.json), and the [demo pack](test/example-url-shortener/demo.html) for a sales and marketing audience, built from [demo.json](test/example-url-shortener/demo.json).
 - [test/example-attachment-button](test/example-attachment-button/) shows the demo skill on a public product feature, "Why is there an attachment button in Claude?": the [demo pack](test/example-attachment-button/demo.html) and its [demo.json](test/example-attachment-button/demo.json), with sources checked against Claude's help pages.
+- [test/example-pitch-deck](test/example-pitch-deck/) shows the deck skill on the token audit bundle: one [deck.json](test/example-pitch-deck/deck.json) built as the [light deck](test/example-pitch-deck/token-audit-light.pptx) and the [dark deck](test/example-pitch-deck/token-audit-dark.pptx). Keynote renders of all 14 slides: [light](test/example-pitch-deck/preview-light.png), [dark](test/example-pitch-deck/preview-dark.png).
 - [test/example-prompt-compression](test/example-prompt-compression/) shows a customer-support agent prompt cut by 60% (~604 → ~244 tokens): the [original](test/example-prompt-compression/support-agent.md), the [compressed prompt](test/example-prompt-compression/support-agent.compressed.md), the [report](test/example-prompt-compression/support-agent.compression.md), and the [behavioral tests](test/example-prompt-compression/tests.md).
 - [test/example-packaging](test/example-packaging/) shows the packaging skill on a small three-service repo with planted problems: the [repo](test/example-packaging/shopco/), the [scanner output](test/example-packaging/scan.md), and the [review](test/example-packaging/review.md). The review finds 2 helpers to extract and 9 misuses, and leaves alone two rounding functions that look like copies but must stay different.
 - [test/example-database-schema](test/example-database-schema/) shows the database skill on two schemas:
@@ -286,6 +306,10 @@ src/general/
     SKILL.md
     assets/demo-template.html
     scripts/build_demo.py
+  building-pitch-decks/
+    SKILL.md
+    references/deck-json.md
+    scripts/                   # build_deck, theme_light, theme_dark, make_art, export_keynote, preview_deck
 src/agents/
   compressing-agent-prompts/
     SKILL.md
@@ -334,6 +358,7 @@ test/
   example-database-schema/     # database skill (SQLite + BigQuery)
   example-data-access/         # data access skill (monorepo + query logs)
   example-attachment-button/   # demo skill on a public product feature
+  example-pitch-deck/          # deck skill, light and dark templates
   example-packaging/           # packaging skill
   example-prompt-compression/  # prompt compression skill
   example-agent-readiness/     # readiness skill on two agent versions

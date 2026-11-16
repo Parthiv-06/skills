@@ -1,0 +1,419 @@
+{
+  "project": "Token Audit",
+  "initials": "TA",
+  "for": "For teams running AI agents",
+  "audience": "Decision-makers at a customer running AI agents",
+  "date": "November 2026",
+  "preparedFor": "[Customer name]",
+  "confidential": true,
+  "contact": [
+    "[Your name]",
+    "[you@company.com]",
+    "[phone]   ·   [website]"
+  ],
+  "slides": [
+    {
+      "role": "cover",
+      "tagline": "“Every token, accounted for.”",
+      "promise": "See where your AI agents' tokens go,\nand stop paying for the ones they waste.",
+      "notes": "Open with the promise: we find the tokens an agent spends without needing them, show exactly where in the code they come from, and cut them."
+    },
+    {
+      "role": "problem",
+      "number": "$177B",
+      "numberLabel": "Enterprise AI spend in 2026, up 5.4× in a single year.",
+      "source": "Source: Menlo Ventures, State of Enterprise AI, November 2026.",
+      "heading": [
+        "AI spend is exploding.",
+        "Much of it is waste."
+      ],
+      "aside": "Agents call the model again and again on every task, and every call pays for everything sent before it.",
+      "leaks": [
+        {
+          "title": "History resent every call",
+          "body": "Each call pays again for the whole conversation."
+        },
+        {
+          "title": "Huge tool results linger",
+          "body": "One 40 KB file read rides along for the whole task."
+        },
+        {
+          "title": "Caching off, or broken",
+          "body": "A timestamp in the prompt makes every call a cache miss."
+        }
+      ],
+      "notes": "Spend is growing fast, and agents multiply it: one task can be 8 or more model calls. The three cards are the most common leaks we find.",
+      "sources": [
+        "Menlo Ventures, State of Enterprise AI report (Nov 2026): enterprise AI spend about $176.8B, up 5.4x. https://menlovc.com/wp-content/uploads/2026/11/menlo_ventures_enterprise_ai_report-2026-110326.pdf"
+      ]
+    },
+    {
+      "role": "cost",
+      "title": [
+        "Costs climb.",
+        "Today's fixes miss the cause."
+      ],
+      "stats": [
+        {
+          "number": "40%+",
+          "label": "of agentic AI projects cancelled by end of 2027, rising costs a leading reason"
+        },
+        {
+          "number": "30×",
+          "label": "how much token spend can vary on the very same task"
+        }
+      ],
+      "approaches": [
+        {
+          "name": "Billing dashboards",
+          "gap": "Show the total bill, not which line of code drives it."
+        },
+        {
+          "name": "Switching to a cheaper model",
+          "gap": "Cuts the price per token, not the tokens wasted. Can hurt quality."
+        },
+        {
+          "name": "Trimming the prompt",
+          "gap": "The prompt is often under 1% of the waste. The rest is in the code."
+        }
+      ],
+      "footnote": "Sources: Gartner, June 2025; Microsoft Research, reported by CIO.com, 2026.",
+      "notes": "Two numbers: the cost pressure is real enough that Gartner expects many agent projects to be cancelled, and spend is unpredictable. Then the three common fixes and why each misses the cause. In our test agent the system prompt was 314 of 168,068 tokens.",
+      "sources": [
+        "Gartner (June 2025): over 40% of agentic AI projects will be scrapped by end of 2027, citing escalating costs, unclear value, weak risk controls. Reported at https://www.thestar.com.my/tech/tech-news/2025/06/25/over-40-of-agentic-ai-projects-will-be-scrapped-by-2027-gartner-says",
+        "Microsoft Research finding that identical tasks vary up to 30x in token spend, reported by CIO.com: https://www.cio.com/article/4210792/ai-inference-is-getting-cheaper-but-your-agents-are-getting-more-expensive-2.html",
+        "Prompt share: test/example-token-audit/token-audit.json (system prompt 314 tokens of 168,068)."
+      ]
+    },
+    {
+      "role": "statement",
+      "big": "Every wasted token.",
+      "line": "Found, explained down to the line of code,\nand fixed.",
+      "notes": "This is the turn in the story. Pause here."
+    },
+    {
+      "role": "flow",
+      "title": [
+        "Four steps.",
+        "No changes to your agent."
+      ],
+      "nodes": [
+        {
+          "label": "Your agent",
+          "sub": "exactly as it runs today"
+        },
+        {
+          "label": "Predict",
+          "sub": "read the code, work out what a task should cost"
+        },
+        {
+          "label": "Measure",
+          "sub": "log real usage on every model call"
+        },
+        {
+          "label": "Diagnose",
+          "sub": "18 detectors explain every gap"
+        },
+        {
+          "label": "Report",
+          "sub": "issues ranked by tokens wasted, with fixes"
+        }
+      ],
+      "caption": "A logging proxy sits between your agent and the model API: one setting, no code change.",
+      "notes": "Predict from code, measure with a proxy (one environment variable), diagnose with 18 detectors, and hand over a report with ranked issues and fixes."
+    },
+    {
+      "role": "inside",
+      "title": [
+        "Four tools.",
+        "One clear report."
+      ],
+      "image": "report-shot.png",
+      "items": [
+        {
+          "kicker": "Count",
+          "title": "Exact counter",
+          "body": "Counts tokens with the provider's own tokenizer, or labels an estimate."
+        },
+        {
+          "kicker": "Measure",
+          "title": "Usage proxy",
+          "body": "Logs every call, caps the budget, never stores keys or content."
+        },
+        {
+          "kicker": "Diagnose",
+          "title": "Trace analyzer",
+          "body": "Turns three or more runs into ranked findings by source."
+        },
+        {
+          "kicker": "Report",
+          "title": "Report builder",
+          "body": "One clean page: the numbers, the agent map, every fix."
+        }
+      ],
+      "footnote": "Shown: the real report from the bug-triage audit.",
+      "notes": "Each number in the report is labeled measured, counted, or estimated, so nobody mistakes a guess for a fact."
+    },
+    {
+      "role": "before_after",
+      "title": [
+        "A bug-triage agent,",
+        "before and after."
+      ],
+      "before": {
+        "label": "Before",
+        "number": "168,068",
+        "unit": "tokens per task, measured",
+        "points": [
+          "A 40 KB bug export carried in 7 of 8 calls",
+          "A JSON error replays the whole conversation",
+          "0% of tokens served from cache"
+        ]
+      },
+      "after": {
+        "label": "After",
+        "number": "2,103",
+        "unit": "tokens per task, measured",
+        "points": [
+          "The tool returns only the 29 open bugs",
+          "One small repair call instead of a replay",
+          "System prompt and history cached"
+        ]
+      },
+      "footnote": "Test agent with six planted problems, run against a simulated API. Both numbers measured over 3 runs.",
+      "notes": "Be upfront that this is a test agent with planted problems. The point is the method: every one of the six problems was found and fixed.",
+      "sources": [
+        "test/example-token-audit/README.md and token-audit.json in the skills repo."
+      ]
+    },
+    {
+      "role": "proof",
+      "title": [
+        "Measured,",
+        "not promised."
+      ],
+      "chart": {
+        "title": "Where the 168,068 tokens went",
+        "subtitle": "One task, measured by source",
+        "bars": [
+          {
+            "label": "History\nresent",
+            "value": 134291
+          },
+          {
+            "label": "Tool\nresults",
+            "value": 23980
+          },
+          {
+            "label": "Model\noutput",
+            "value": 5048
+          },
+          {
+            "label": "Latest\nmessage",
+            "value": 3748
+          },
+          {
+            "label": "Tool\ndefinitions",
+            "value": 684
+          },
+          {
+            "label": "System\nprompt",
+            "value": 314
+          }
+        ]
+      },
+      "stats": [
+        {
+          "number": "80×",
+          "label": "fewer tokens per task",
+          "how": "168,068 down to 2,103, over 3 runs"
+        },
+        {
+          "number": "6 of 6",
+          "label": "planted problems found",
+          "how": "plus the timestamp that broke caching"
+        },
+        {
+          "number": "0",
+          "label": "false alarms",
+          "how": "nothing flagged that wasn't there"
+        }
+      ],
+      "footnote": "Test agent with six planted problems, run against a simulated API.",
+      "notes": "All three numbers come from the example audit in the repo. On the fixed agent it found one low-severity item, which is expected. The chart shows the prompt is a rounding error: the waste is resent history and tool results.",
+      "sources": [
+        "test/example-token-audit/README.md",
+        "By-source breakdown: test/example-token-audit/token-audit.json"
+      ]
+    },
+    {
+      "role": "roi",
+      "title": [
+        "Savings that compound",
+        "with every task."
+      ],
+      "stats": [
+        {
+          "number": "98.7%",
+          "label": "fewer tokens per task",
+          "how": "from the before-and-after case"
+        },
+        {
+          "number": "1.66B",
+          "label": "tokens not spent each month",
+          "how": "at 10,000 tasks a month"
+        },
+        {
+          "number": "≈$60k",
+          "label": "saved per agent, per year",
+          "how": "at an example $3 per million tokens"
+        }
+      ],
+      "assumptions": "Estimate. Assumes 10,000 tasks a month and an example rate of $3 per million input tokens. Your savings depend on your volume, your model's pricing, and how much waste your agent has today.",
+      "highlight": 2,
+      "notes": "Walk through the math: 165,965 tokens saved per task x 10,000 tasks = 1.66B tokens a month; at $3 per million that is about $5,000 a month, about $60,000 a year, for one agent. Replace the volume and rate with the customer's own numbers before the meeting.",
+      "sources": [
+        "Calculation from test/example-token-audit numbers; $3 per million tokens is an illustrative rate, check current pricing."
+      ]
+    },
+    {
+      "role": "compare",
+      "title": [
+        "Others show the bill.",
+        "We show the cause."
+      ],
+      "columns": [
+        "Billing dashboard",
+        "Cheaper model",
+        "Prompt trimming",
+        "Token Audit"
+      ],
+      "us": 3,
+      "rows": [
+        {
+          "label": "Finds the line of code that wastes tokens",
+          "values": [
+            "no",
+            "no",
+            "Partly",
+            "yes"
+          ]
+        },
+        {
+          "label": "Measures real usage on every call",
+          "values": [
+            "yes",
+            "no",
+            "no",
+            "yes"
+          ]
+        },
+        {
+          "label": "Cuts the tokens, not just the price",
+          "values": [
+            "no",
+            "no",
+            "Partly",
+            "yes"
+          ]
+        },
+        {
+          "label": "Flags fixes that could change answers",
+          "values": [
+            "no",
+            "no",
+            "no",
+            "yes"
+          ]
+        }
+      ],
+      "notes": "The key difference is the first row: everyone else tells you that you spent too much; we tell you why, and where."
+    },
+    {
+      "role": "trust",
+      "title": [
+        "Safe to run",
+        "on your real agents."
+      ],
+      "items": [
+        {
+          "title": "You approve the cost",
+          "body": "We show what a run will cost and wait for your yes."
+        },
+        {
+          "title": "Hard budget cap",
+          "body": "Every run has a spending limit the proxy enforces."
+        },
+        {
+          "title": "No keys or content kept",
+          "body": "The proxy logs token counts, never keys or prompt text."
+        },
+        {
+          "title": "Side effects switched off",
+          "body": "Tools that send email or write data are stubbed."
+        }
+      ],
+      "notes": "Answer the security question before it is asked."
+    },
+    {
+      "role": "stack",
+      "title": [
+        "Point it at your agent.",
+        "That's the setup."
+      ],
+      "items": [
+        {
+          "label": "Works with",
+          "body": "Anthropic and OpenAI APIs, any language, any SDK, through one base-URL setting."
+        },
+        {
+          "label": "You provide",
+          "body": "The agent, three or more real tasks, and a budget cap."
+        },
+        {
+          "label": "Nothing to install",
+          "body": "Standard-library Python. No packages, no service to deploy."
+        }
+      ],
+      "notes": "Setup is one environment variable: ANTHROPIC_BASE_URL or OPENAI_BASE_URL pointed at the proxy."
+    },
+    {
+      "role": "rollout",
+      "title": [
+        "From one agent",
+        "to all of them."
+      ],
+      "steps": [
+        {
+          "when": "Week 1",
+          "title": "Audit your costliest agent",
+          "body": "Predict, measure three real tasks, deliver the report."
+        },
+        {
+          "when": "Week 2",
+          "title": "Fix and re-measure",
+          "body": "Apply the top fixes and prove the savings."
+        },
+        {
+          "when": "Weeks 3–4",
+          "title": "Audit the rest",
+          "body": "Repeat for your other agents, ranked by spend."
+        },
+        {
+          "when": "Ongoing",
+          "title": "Keep it lean",
+          "body": "Re-audit after every major change to an agent."
+        }
+      ],
+      "notes": "Start small: one agent, one week, one report. Expand once the savings are proven."
+    },
+    {
+      "role": "closing",
+      "big": "Thank you.",
+      "headline": "Let's audit your most expensive agent.",
+      "sub": "One agent, three real tasks, a full report in a week.",
+      "cta": "Book a pilot audit",
+      "notes": "Close on the pilot ask. Agree on which agent and which three tasks before leaving the room."
+    }
+  ]
+}
